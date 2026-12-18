@@ -30,8 +30,6 @@ export function CommandPalette({ onSelectAssignment, onOpenCreate }) {
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = [];
-
-    // Assignments
     assignments.forEach((asg) => {
       const hay = `${asg.code} ${asg.title} ${asg.course}`.toLowerCase();
       if (!q || hay.includes(q)) {
@@ -48,11 +46,7 @@ export function CommandPalette({ onSelectAssignment, onOpenCreate }) {
         });
       }
     });
-
-    // Quick Actions
-    const actions = [
-      ...(currentUser.role === 'admin'
-        ? [
+    const actions = [...(currentUser.role === 'admin' ? [
             {
               id: 'act-create',
               group: 'Actions',
@@ -78,8 +72,6 @@ export function CommandPalette({ onSelectAssignment, onOpenCreate }) {
         list.push(act);
       }
     });
-
-    // Switch User
     users.forEach((u) => {
       if (u.id === currentUser.id) return;
       const hay = `${u.name} ${u.role} ${u.rollNo || u.department || ''}`.toLowerCase();

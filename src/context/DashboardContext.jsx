@@ -61,7 +61,6 @@ export function DashboardProvider({ children }) {
   const students = useMemo(() => SEED_USERS.filter((u) => u.role === 'student'), []);
   const professors = useMemo(() => SEED_USERS.filter((u) => u.role === 'admin'), []);
 
-  // Strict per-user data isolation
   const visibleAssignments = useMemo(() => {
     if (emptyPreview) return [];
     if (currentUser.role === 'admin') {
@@ -81,6 +80,25 @@ export function DashboardProvider({ children }) {
       (act) => act.actorId === currentUser.id || (act.type === 'created' && visibleIds.has(act.assignmentId))
     );
   }, [persisted.activities, visibleAssignments, currentUser]);
+
+  // --------------------------------------------------------------------------
+  // Authentication (landing page gate)
+  // --------------------------------------------------------------------------
+  const isAuthenticated = Boolean(persisted.isAuthenticated);
+
+  const login = useCallback(
+    (user) => {
+      setPersisted((prev) => ({ ...prev, currentUserId: user.id, isAuthenticated: true }));
+      setActiveNav('assignments');
+    },
+    [setPersisted]
+  );
+
+  const logout = useCallback(() => {
+    setPersisted((prev) => ({ ...prev, isAuthenticated: false }));
+    setMobileMenuOpen(false);
+    setCommandOpen(false);
+  }, [setPersisted]);
 
   const switchUser = useCallback(
     (userId) => {
@@ -330,7 +348,12 @@ export function DashboardProvider({ children }) {
 
   const resetDemoData = useCallback(() => {
     const fresh = createInitialState();
-    setPersisted((prev) => ({ ...fresh, theme: prev.theme }));
+    // Preserve theme and the signed-in flag so a reset doesn't log the user out
+    setPersisted((prev) => ({
+      ...fresh,
+      theme: prev.theme,
+      isAuthenticated: prev.isAuthenticated,
+    }));
     setEmptyPreview(false);
     setSimulatedError(false);
     setActiveNav('assignments');
@@ -347,6 +370,9 @@ export function DashboardProvider({ children }) {
     students,
     professors,
     currentUser,
+    isAuthenticated,
+    login,
+    logout,
     theme: persisted.theme,
     assignments: visibleAssignments,
     activities: visibleActivities,

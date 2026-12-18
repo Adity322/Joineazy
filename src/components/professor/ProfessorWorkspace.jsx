@@ -35,8 +35,6 @@ export function ProfessorWorkspace({
   const [search, setSearch] = useState('');
   const [rosterFilter, setRosterFilter] = useState('all');
   const [deleteTarget, setDeleteTarget] = useState(null);
-
-  // Aggregate professor metrics
   const metrics = useMemo(() => {
     let totalSlots = 0;
     let totalSubmitted = 0;

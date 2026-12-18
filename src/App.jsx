@@ -12,16 +12,11 @@ import { StudentCalendar } from './components/student/StudentCalendar.jsx';
 import { ProfessorWorkspace } from './components/professor/ProfessorWorkspace.jsx';
 import { ClassMatrix } from './components/professor/ClassMatrix.jsx';
 import { AssignmentDrawer } from './components/professor/AssignmentDrawer.jsx';
+import { JoineazyPortal } from './components/auth/JoineazyPortal.jsx';
 
 export default function App() {
-  const {
-    currentUser,
-    activeNav,
-    setActiveNav,
-    isLoading,
-    simulatedError,
-    retryFromError,
-  } = useDashboard();
+  const { currentUser, activeNav, setActiveNav, isLoading, simulatedError,
+        retryFromError, isAuthenticated, login, theme, toggleTheme } = useDashboard();
 
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -36,7 +31,9 @@ export default function App() {
     setEditingAssignment(assignment);
     setDrawerOpen(true);
   };
-
+if (!isAuthenticated) {
+  return <JoineazyPortal onLogin={login} theme={theme} onToggleTheme={toggleTheme} />;
+}
   const renderContent = () => {
     if (isLoading) return <SkeletonLoader />;
     if (simulatedError) return <ErrorState onRetry={retryFromError} />;
