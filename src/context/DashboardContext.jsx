@@ -10,8 +10,6 @@ const DashboardContext = createContext(null);
 
 export function DashboardProvider({ children }) {
   const [persisted, setPersisted] = useLocalStorage(STORAGE_KEY, createInitialState);
-
-  // Ephemeral UI state
   const [activeNav, setActiveNav] = useState('assignments');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -29,8 +27,6 @@ export function DashboardProvider({ children }) {
       root.classList.remove('dark');
     }
   }, [persisted.theme]);
-
-  // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -80,10 +76,6 @@ export function DashboardProvider({ children }) {
       (act) => act.actorId === currentUser.id || (act.type === 'created' && visibleIds.has(act.assignmentId))
     );
   }, [persisted.activities, visibleAssignments, currentUser]);
-
-  // --------------------------------------------------------------------------
-  // Authentication (landing page gate)
-  // --------------------------------------------------------------------------
   const isAuthenticated = Boolean(persisted.isAuthenticated);
 
   const login = useCallback(
@@ -99,6 +91,20 @@ export function DashboardProvider({ children }) {
     setMobileMenuOpen(false);
     setCommandOpen(false);
   }, [setPersisted]);
+  const avatars = persisted.avatars || {};
+
+  const updateAvatar = useCallback(
+    (userId, dataUrl) => {
+      setPersisted((prev) => {
+        const next = { ...(prev.avatars || {}) };
+        if (dataUrl) next[userId] = dataUrl;
+        else delete next[userId];
+        return { ...prev, avatars: next };
+      });
+      addToast(dataUrl ? 'Profile photo updated.' : 'Profile photo removed.', 'success');
+    },
+    [setPersisted, addToast]
+  );
 
   const switchUser = useCallback(
     (userId) => {
@@ -353,6 +359,7 @@ export function DashboardProvider({ children }) {
       ...fresh,
       theme: prev.theme,
       isAuthenticated: prev.isAuthenticated,
+      avatars: prev.avatars || {},
     }));
     setEmptyPreview(false);
     setSimulatedError(false);
@@ -373,6 +380,8 @@ export function DashboardProvider({ children }) {
     isAuthenticated,
     login,
     logout,
+    avatars,
+    updateAvatar,
     theme: persisted.theme,
     assignments: visibleAssignments,
     activities: visibleActivities,

@@ -265,11 +265,31 @@ function BrandMark({ showTag = false }) {
     </div>
   );
 }
+function UserAvatar({ user, avatars = {}, className = 'w-8 h-8 rounded-md', textClass = 'text-[11px]' }) {
+  const src = avatars[user.id];
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt=""
+        className={`${className} object-cover border border-zinc-200 dark:border-zinc-800 shrink-0`}
+      />
+    );
+  }
+  return (
+    <span
+      className={`${className} ${textClass} bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-mono font-semibold text-zinc-800 dark:text-zinc-200 shrink-0`}
+    >
+      {user.initials}
+    </span>
+  );
+}
 export function JoineazyPortal({
   onLogin,
   initialView = 'home',
   theme: controlledTheme,
   onToggleTheme,
+  avatars = {},
 }) {
   const [internalTheme, setInternalTheme] = useState('light');
   const activeTheme = controlledTheme || internalTheme;
@@ -390,9 +410,12 @@ export function JoineazyPortal({
 
             <div className="p-6 space-y-5">
               <div className="flex items-center gap-3.5">
-                <span className="w-11 h-11 rounded-lg bg-[#F1F1EE] dark:bg-[#18181B] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100 shrink-0">
-                  {authenticatedUser.initials}
-                </span>
+                <UserAvatar
+  user={authenticatedUser}
+  avatars={avatars}
+  className="w-11 h-11 rounded-lg"
+  textClass="text-sm"
+/>
                 <div className="min-w-0">
                   <h1 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate">
                     {authenticatedUser.name}
@@ -466,58 +489,37 @@ export function JoineazyPortal({
     return (
       <div className={activeTheme === 'dark' ? 'dark' : ''}>
         <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F7F7F5] dark:bg-[#0B0B0C] text-zinc-900 dark:text-zinc-100 font-sans antialiased">
-          <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between p-10 bg-[#F1F1EE] dark:bg-[#121214] border-r border-zinc-200 dark:border-zinc-800">
-            <div className="flex items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={() => setView('home')}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100 rounded"
-              >
-                <IconArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to homepage</span>
-              </button>
-              <BrandMark />
-            </div>
+<aside className="hidden lg:flex lg:col-span-5 relative overflow-hidden flex-col justify-between p-10 border-r border-zinc-200 dark:border-zinc-800">
+  <img
+    src="/login-hero.jpg"
+    alt=""
+    aria-hidden="true"
+    className="absolute inset-0 w-full h-full object-cover object-center"
+  />
+  <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/5 to-black/55" />
 
-            <div className="space-y-8 my-12">
-              <div className="space-y-3">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  Institutional Access
-                </div>
-                <h1 className="text-3xl font-semibold tracking-tight leading-[1.12] text-zinc-900 dark:text-zinc-100">
-                  Sign in to your academic workspace.
-                </h1>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Every account operates in strict isolation: students see only coursework assigned
-                  to their roll number, while professors manage only the briefs they authored.
-                </p>
-              </div>
-              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0C] divide-y divide-zinc-200 dark:divide-zinc-800 text-xs">
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400">Environment</span>
-                  <span className="font-mono text-zinc-900 dark:text-zinc-100">
-                    Local Persistence
-                  </span>
-                </div>
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400">Seeded Directory</span>
-                  <span className="font-mono text-zinc-900 dark:text-zinc-100 tabular-nums">
-                    2 Faculty · 5 Students
-                  </span>
-                </div>
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400">Auth Mode</span>
-                  <span className="font-mono text-zinc-900 dark:text-zinc-100">
-                    Mock Institutional SSO
-                  </span>
-                </div>
-              </div>
-            </div>
+  <div className="relative z-10 flex items-center justify-between gap-4">
+    <button
+      type="button"
+      onClick={() => setView('home')}
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-white/90 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded"
+    >
+      <IconArrowLeft className="w-3.5 h-3.5" />
+      <span>Back to homepage</span>
+    </button>
 
-            <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-              Joineazy Academic Review · Sem V
-            </div>
-          </aside>
+    <div className="inline-flex items-center gap-2.5 select-none">
+      <span className="w-7 h-7 rounded-md bg-white text-zinc-900 flex items-center justify-center font-mono text-xs font-semibold tracking-tight shrink-0">
+        JE
+      </span>
+      <span className="text-[14px] font-semibold tracking-tight text-white">Joineazy</span>
+    </div>
+  </div>
+
+  <div className="relative z-10 font-mono text-[11px] text-white/70">
+    Joineazy Academic Review · Sem V
+  </div>
+</aside>
           <main className="lg:col-span-7 flex flex-col justify-between p-5 sm:p-8 lg:p-12">
             <div className="flex items-center justify-between">
               <button
@@ -690,9 +692,7 @@ export function JoineazyPortal({
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-8 h-8 rounded-md bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-mono text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 shrink-0">
-                          {user.initials}
-                        </span>
+                        <UserAvatar user={user} avatars={avatars} />
                         <div className="min-w-0">
                           <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
                             {user.name}

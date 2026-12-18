@@ -16,8 +16,7 @@ import { JoineazyPortal } from './components/auth/JoineazyPortal.jsx';
 
 export default function App() {
   const { currentUser, activeNav, setActiveNav, isLoading, simulatedError,
-        retryFromError, isAuthenticated, login, theme, toggleTheme } = useDashboard();
-
+        retryFromError, isAuthenticated, login, theme, toggleTheme, avatars } = useDashboard();
   const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingAssignment, setEditingAssignment] = useState(null);
@@ -32,7 +31,14 @@ export default function App() {
     setDrawerOpen(true);
   };
 if (!isAuthenticated) {
-  return <JoineazyPortal onLogin={login} theme={theme} onToggleTheme={toggleTheme} />;
+  return (
+    <JoineazyPortal
+      onLogin={login}
+      theme={theme}
+      onToggleTheme={toggleTheme}
+      avatars={avatars}
+    />
+  );
 }
   const renderContent = () => {
     if (isLoading) return <SkeletonLoader />;

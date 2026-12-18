@@ -2,14 +2,23 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useDashboard } from '../../context/DashboardContext.jsx';
 import { IconSearch, IconBook, IconSun, IconMoon, IconPlus } from './Icons.jsx';
 
+function IconUser({ className = 'w-4 h-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
+}
+
 export function CommandPalette({ onSelectAssignment, onOpenCreate }) {
   const {
     commandOpen,
     setCommandOpen,
     assignments,
-    users,
     currentUser,
-    switchUser,
+    logout,
     setActiveNav,
     toggleTheme,
     theme,
@@ -46,7 +55,9 @@ export function CommandPalette({ onSelectAssignment, onOpenCreate }) {
         });
       }
     });
-    const actions = [...(currentUser.role === 'admin' ? [
+    const actions = [
+      ...(currentUser.role === 'admin'
+        ? [
             {
               id: 'act-create',
               group: 'Actions',
@@ -65,6 +76,14 @@ export function CommandPalette({ onSelectAssignment, onOpenCreate }) {
         icon: theme === 'dark' ? IconSun : IconMoon,
         action: () => toggleTheme(),
       },
+      {
+        id: 'act-signout',
+        group: 'Actions',
+        label: 'Sign out',
+        meta: currentUser.name,
+        icon: IconUser,
+        action: () => logout(),
+      },
     ];
 
     actions.forEach((act) => {
@@ -72,32 +91,18 @@ export function CommandPalette({ onSelectAssignment, onOpenCreate }) {
         list.push(act);
       }
     });
-    users.forEach((u) => {
-      if (u.id === currentUser.id) return;
-      const hay = `${u.name} ${u.role} ${u.rollNo || u.department || ''}`.toLowerCase();
-      if (!q || hay.includes(q)) {
-        list.push({
-          id: `user-${u.id}`,
-          group: 'Switch Identity',
-          label: u.name,
-          meta: u.role === 'admin' ? 'Professor' : `Student · ${u.rollNo}`,
-          action: () => switchUser(u.id),
-        });
-      }
-    });
 
     return list;
   }, [
     query,
     assignments,
-    users,
     currentUser,
     theme,
     setActiveNav,
     onSelectAssignment,
     onOpenCreate,
     toggleTheme,
-    switchUser,
+    logout,
   ]);
 
   useEffect(() => {
