@@ -2,8 +2,8 @@
 
 A responsive assignment-tracking dashboard for two roles, **Student** and **Professor (Admin)**, built with **React 18**, **Vite** and **Tailwind CSS**. There is no backend: all data lives in `localStorage` and survives a page refresh.
 
-- **Live demo:** `https://joineazy-zeta.vercel.app`
-- **Demo video:** `<ADD LOOM / DRIVE LINK HERE>`
+-**Live demo:** [joineazy.vercel.app](https://joineazy-zeta.vercel.app)
+- **Demo video:** [Watch on Loom](https://www.loom.com/share/your-video-id)
 - **Repository:** https://github.com/Adity322/Joineazy
 
 ---
@@ -17,9 +17,8 @@ A responsive assignment-tracking dashboard for two roles, **Student** and **Prof
 5. [Component Architecture](#5-component-architecture)
 6. [Data Model & Persistence](#6-data-model--persistence)
 7. [Key Design Decisions](#7-key-design-decisions)
-8. [Keyboard Shortcuts & Accessibility](#8-keyboard-shortcuts--accessibility)
-9. [Evaluator Controls](#9-evaluator-controls-loading--error--empty-states)
-10. [Testing](#10-testing)
+8. [Evaluator Controls](#9-evaluator-controls-loading--error--empty-states)
+9. [Testing](#10-testing)
 
 ---
 
@@ -243,21 +242,6 @@ Isolation is enforced in the context, not in individual screens. `visibleAssignm
 9. **Evaluator controls built in.** Loading, error and empty states are easy to trigger from the UI, so they can be reviewed without editing code.
 
 ---
-
-## 8. Keyboard Shortcuts & Accessibility
-
-| Shortcut | Action |
-|---|---|
-| `⌘K` / `Ctrl+K` | Open the command palette (jump to an assignment, switch account, create) |
-| `↑` / `↓` + `Enter` | Navigate and select inside the palette |
-| `J` / `K` | Move through assignments in the student list |
-| `Esc` | Close dialogs, drawers, menus and the palette |
-| `Enter` / `Space` | Activate focusable list rows |
-
-Interactive rows use `role="button"` with `tabIndex`, expandable rows expose `aria-expanded`, filter controls and icon-only buttons carry `aria-label`s, and tab-style controls use `role="tablist"` / `role="tab"` with `aria-selected`.
-
----
-
 ## 9. Evaluator Controls (Loading / Error / Empty states)
 
 The **Controls** popover at the bottom of the sidebar lets you:
