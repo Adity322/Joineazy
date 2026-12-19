@@ -3,7 +3,7 @@
 A responsive assignment-tracking dashboard for two roles, **Student** and **Professor (Admin)**, built with **React 18**, **Vite** and **Tailwind CSS**. There is no backend: all data lives in `localStorage` and survives a page refresh.
 
 -**Live demo:** [joineazy.vercel.app](https://joineazy-zeta.vercel.app)
-- **Demo video:** [Watch on Loom](https://www.loom.com/share/your-video-id)
+- **Demo video:** [Watch on Loom](https://drive.google.com/file/d1M_c7bU8FdB7FEltn02DvQSf_z_1_u3Ac/view)
 - **Repository:** https://github.com/Adity322/Joineazy
 
 ---
