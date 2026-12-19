@@ -242,7 +242,7 @@ Isolation is enforced in the context, not in individual screens. `visibleAssignm
 9. **Evaluator controls built in.** Loading, error and empty states are easy to trigger from the UI, so they can be reviewed without editing code.
 
 ---
-## 9. Evaluator Controls (Loading / Error / Empty states)
+## 8. Evaluator Controls (Loading / Error / Empty states)
 
 The **Controls** popover at the bottom of the sidebar lets you:
 
@@ -255,7 +255,7 @@ Switching accounts also shows a short loading transition.
 
 ---
 
-## 10. Testing
+## 9. Testing
 
 ```bash
 npm test
