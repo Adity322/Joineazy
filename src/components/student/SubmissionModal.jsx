@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useState, useEffect } from 'react';
 import { IconX, IconExternalLink, IconCheckCircle } from '../common/Icons.jsx';
 import { formatFullDate } from '../../utils/dateUtils.js';
@@ -17,7 +18,7 @@ export function SubmissionModal({ assignment, onClose, onConfirm }) {
 
   if (!assignment) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[1px]"
       onClick={onClose}
@@ -170,6 +171,7 @@ export function SubmissionModal({ assignment, onClose, onConfirm }) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
