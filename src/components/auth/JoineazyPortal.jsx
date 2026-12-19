@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { DEFAULT_AVATARS } from '../../data/defaultAvatars.js';
+
 const SEEDED_USERS = [
   {
     id: 'prof-1',
@@ -266,16 +268,20 @@ function BrandMark({ showTag = false }) {
   );
 }
 function UserAvatar({ user, avatars = {}, className = 'w-8 h-8 rounded-md', textClass = 'text-[11px]' }) {
-  const src = avatars[user.id];
-  if (src) {
+  const [failed, setFailed] = useState(false);
+  const src = avatars[user.id] || DEFAULT_AVATARS[user.id];
+
+  if (src && !failed) {
     return (
       <img
         src={src}
         alt=""
+        onError={() => setFailed(true)}
         className={`${className} object-cover border border-zinc-200 dark:border-zinc-800 shrink-0`}
       />
     );
   }
+
   return (
     <span
       className={`${className} ${textClass} bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center font-mono font-semibold text-zinc-800 dark:text-zinc-200 shrink-0`}
@@ -1080,5 +1086,6 @@ export function JoineazyPortal({
     </div>
   );
 }
+
 
 export default JoineazyPortal;

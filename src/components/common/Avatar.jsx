@@ -1,14 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useDashboard } from '../../context/DashboardContext.jsx';
+import { DEFAULT_AVATARS } from '../../data/defaultAvatars.js';
+
 export function Avatar({ user, size = 'w-8 h-8', textSize = 'text-[11px]', rounded = 'rounded-md' }) {
   const { avatars } = useDashboard();
-  const src = user ? avatars[user.id] : null;
+  const [failed, setFailed] = useState(false);
+  const src = user ? avatars[user.id] || DEFAULT_AVATARS[user.id] : null;
 
-  if (src) {
+  if (src && !failed) {
     return (
       <img
         src={src}
         alt={`${user.name} profile`}
+        onError={() => setFailed(true)}
         className={`${size} ${rounded} object-cover border border-zinc-200 dark:border-zinc-700 shrink-0`}
       />
     );
