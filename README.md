@@ -20,7 +20,6 @@ A responsive assignment-tracking dashboard for two roles, **Student** and **Prof
 8. [Keyboard Shortcuts & Accessibility](#8-keyboard-shortcuts--accessibility)
 9. [Evaluator Controls](#9-evaluator-controls-loading--error--empty-states)
 10. [Testing](#10-testing)
-11. [Known Limitations](#11-known-limitations)
 
 ---
 
@@ -281,11 +280,3 @@ npm test
 Vitest unit tests in `src/__tests__/dateUtils.test.js` cover overdue detection, relative due-date labels and the December 2026 calendar grid.
 
 ---
-
-## 11. Known Limitations
-
-- **Mock authentication only.** The sign-in checks an email against the seeded users and accepts any passcode. There is no real security.
-- **Single-browser data.** `localStorage` is per browser, so a student's submission is visible to a professor only in the same browser profile. A real deployment would need an API.
-- **Submissions are self-reported.** The app does not verify that a file was actually uploaded to the Drive folder.
-- **Fixed demo date** (see decision 5) and a December 2026 calendar view.
-- **Plain JavaScript** (JSX), not TypeScript.
