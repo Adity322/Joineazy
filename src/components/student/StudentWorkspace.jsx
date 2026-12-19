@@ -1,7 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useDashboard } from '../../context/DashboardContext.jsx';
 import {formatShortDate,formatFullDate,formatRelativeDue,formatTimestamp,isOverdue,} from '../../utils/dateUtils.js';
-import { IconSearch,IconExternalLink,IconCheckCircle,IconClock,IconChevronDown,} from '../common/Icons.jsx';
+import {
+  IconSearch,
+  IconExternalLink,
+  IconCheckCircle,
+  IconClock,
+  IconChevronDown,
+  IconAlert,
+  IconColumns,
+  IconList,
+} from '../common/Icons.jsx';
 import { SubmissionModal } from './SubmissionModal.jsx';
 
 export function StudentWorkspace({ selectedId, setSelectedId }) {
