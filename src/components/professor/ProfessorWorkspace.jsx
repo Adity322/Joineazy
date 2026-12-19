@@ -1,13 +1,14 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useDashboard } from '../../context/DashboardContext.jsx';
 import { formatShortDate, formatFullDate, formatTimestamp } from '../../utils/dateUtils.js';
-import { copyToClipboard } from '../../utils/exportUtils.js';
+import { copyToClipboard, exportAssignmentRosterToCsv } from '../../utils/exportUtils.js';
 import {
   IconSearch,
   IconPlus,
   IconEdit,
   IconTrash,
   IconCopy,
+  IconDownload,
   IconExternalLink,
   IconCheckCircle,
   IconClock,
@@ -116,6 +117,22 @@ export function ProfessorWorkspace({
     await copyToClipboard(pendingEmails.join(', '));
     addToast(`Copied ${pendingEmails.length} pending student email(s).`, 'success');
   };
+
+  const handleExportRoster = (list, filterLabel) => {
+    if (!activeAssignment || list.length === 0) {
+      addToast('Nothing to export for this view.');
+      return;
+    }
+    exportAssignmentRosterToCsv({
+      assignment: activeAssignment,
+      roster: list,
+      filter: filterLabel,
+    });
+    addToast(`Exported ${list.length} student row(s) to CSV.`, 'success');
+  };
+
+  const exportButtonClass =
+    'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#121214] text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed';
 
   const detailTabs = [
     { id: 'overview', label: 'Overview' },
@@ -318,16 +335,27 @@ export function ProfessorWorkspace({
               {detailTab === 'submitted' ? 'Submitted students' : 'Pending students'} (
               {activeList.length})
             </h3>
-            {detailTab === 'pending' && pendingRoster.length > 0 && (
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
               <button
                 type="button"
-                onClick={handleCopyPendingEmails}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#121214] text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                disabled={activeList.length === 0}
+                onClick={() => handleExportRoster(activeList, detailTab)}
+                className={exportButtonClass}
               >
-                <IconCopy className="w-3 h-3" />
-                <span>Copy Pending Emails</span>
+                <IconDownload className="w-3 h-3" />
+                <span>Export CSV</span>
               </button>
-            )}
+              {detailTab === 'pending' && pendingRoster.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleCopyPendingEmails}
+                  className={exportButtonClass}
+                >
+                  <IconCopy className="w-3 h-3" />
+                  <span>Copy Pending Emails</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 divide-y divide-zinc-100 dark:divide-zinc-800/80 overflow-hidden">
@@ -423,6 +451,17 @@ export function ProfessorWorkspace({
           <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
             Student Submissions ({roster.length})
           </h3>
+          <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={filteredRoster.length === 0}
+            onClick={() => handleExportRoster(filteredRoster, rosterFilter)}
+            className={exportButtonClass}
+            title={`Export the ${rosterFilter} list as CSV`}
+          >
+            <IconDownload className="w-3 h-3" />
+            <span>Export CSV</span>
+          </button>
           <div
             role="tablist"
             aria-label="Filter students"
@@ -447,6 +486,7 @@ export function ProfessorWorkspace({
                 </button>
               );
             })}
+          </div>
           </div>
         </div>
 

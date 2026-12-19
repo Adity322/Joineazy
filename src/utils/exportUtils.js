@@ -53,6 +53,48 @@ export function exportClassMatrixToCsv({ students, assignments, professorName })
   URL.revokeObjectURL(url);
 }
 
+export function exportAssignmentRosterToCsv({ assignment, roster, filter = 'all' }) {
+  const headers = [
+    'Assignment Code',
+    'Assignment Title',
+    'Due Date',
+    'Student Name',
+    'Roll No',
+    'Email',
+    'Status',
+    'Submitted At',
+    'Note',
+  ];
+
+  const rows = roster.map(({ student, submission }) => [
+    assignment.code,
+    assignment.title,
+    assignment.dueDate,
+    student.name,
+    student.rollNo,
+    student.email,
+    submission ? 'Submitted' : 'Not Submitted',
+    submission ? new Date(submission.submittedAt).toLocaleString('en-US') : '',
+    submission?.note || '',
+  ]);
+
+  // BOM so Excel opens UTF-8 (names, curly quotes) correctly
+  const csvContent =
+    '\uFEFF' +
+    [headers, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const slug = String(assignment.code).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  link.href = url;
+  link.download = `joineazy-${slug}-${filter}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export async function copyToClipboard(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     await navigator.clipboard.writeText(text);
