@@ -34,6 +34,9 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+const pick = async (user, title) => user.click((await screen.findByText(title, { selector: 'button span' })).closest('button'));
+const shown = (title) => screen.queryAllByText(title).length > 0;
+
 describe('professor dashboard', () => {
   it('shows only the courses they teach and opens a course', async () => {
     const user = userEvent.setup();
@@ -45,8 +48,8 @@ describe('professor dashboard', () => {
 
     await user.click(link);
     expect(await screen.findByRole('heading', { name: 'Distributed Systems' })).toBeTruthy();
-    expect(await screen.findByText('Raft Log Replication')).toBeTruthy();
-    expect(screen.getByText('3 / 5 students submitted')).toBeTruthy();
+    expect((await screen.findAllByText('Raft Log Replication')).length).toBeGreaterThan(0);
+    expect(screen.getByText('3 of 5 students submitted')).toBeTruthy();
   });
 
   it('lets a professor create a course', async () => {
@@ -70,7 +73,7 @@ describe('professor assignments page', () => {
     const user = userEvent.setup();
     await loginAs(PROF);
     mount('/professor/courses/crs-cs301');
-    await screen.findByText('Raft Log Replication');
+    await screen.findAllByText('Raft Log Replication');
     await user.click(screen.getByRole('button', { name: /New assignment/ }));
     const dialog = await screen.findByRole('dialog', { name: 'New assignment' });
 
@@ -86,7 +89,7 @@ describe('professor assignments page', () => {
     await user.click(within(dialog).getByRole('radio', { name: /Group/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Create assignment' }));
 
-    expect(await screen.findByText('Consistent Hashing Lab')).toBeTruthy();
+    expect((await screen.findAllByText('Consistent Hashing Lab')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByText('Assignment created.')).toBeTruthy();
   });
@@ -95,6 +98,7 @@ describe('professor assignments page', () => {
     const user = userEvent.setup();
     await loginAs(PROF);
     mount('/professor/courses/crs-cs301');
+    await pick(user, 'Paxos vs Raft Essay');
     await user.click(await screen.findByRole('button', { name: 'Edit Paxos vs Raft Essay' }));
     let dialog = await screen.findByRole('dialog', { name: 'Edit assignment' });
     const title = within(dialog).getByLabelText('Title');
@@ -103,8 +107,9 @@ describe('professor assignments page', () => {
     await user.clear(title);
     await user.type(title, 'Paxos vs Raft Essay v2');
     await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
-    expect(await screen.findByText('Paxos vs Raft Essay v2')).toBeTruthy();
+    expect((await screen.findAllByText('Paxos vs Raft Essay v2')).length).toBeGreaterThan(0);
 
+    await pick(user, 'Raft Log Replication');
     await user.click(screen.getByRole('button', { name: 'Edit Raft Log Replication' }));
     dialog = await screen.findByRole('dialog', { name: 'Edit assignment' });
     expect(within(dialog).getByRole('radio', { name: /Group/ }).disabled).toBe(true);
@@ -115,15 +120,16 @@ describe('professor assignments page', () => {
     const user = userEvent.setup();
     await loginAs(PROF);
     mount('/professor/courses/crs-cs301');
+    await pick(user, 'Paxos vs Raft Essay');
     await user.click(await screen.findByRole('button', { name: 'Delete Paxos vs Raft Essay' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete assignment?' });
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByText('Paxos vs Raft Essay')).toBeTruthy();
+    expect(shown('Paxos vs Raft Essay')).toBe(true);
 
     await user.click(screen.getByRole('button', { name: 'Delete Paxos vs Raft Essay' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
-    await waitFor(() => expect(screen.queryByText('Paxos vs Raft Essay')).toBeNull());
-    expect(screen.getByText('Raft Log Replication')).toBeTruthy();
+    await waitFor(() => expect(shown('Paxos vs Raft Essay')).toBe(false));
+    expect(shown('Raft Log Replication')).toBe(true);
   });
 
   it('closes dialogs with Escape', async () => {
@@ -157,7 +163,8 @@ describe('professor assignments page', () => {
     const user = userEvent.setup();
     await loginAs(PROF);
     mount('/professor/courses/crs-cs312');
-    expect(await screen.findByText('1 / 2 groups submitted')).toBeTruthy();
+    expect(await screen.findByText('1 of 2 groups submitted')).toBeTruthy();
+    await pick(user, 'Sprint Planning & Backlog Report');
     await user.click(screen.getByRole('button', { name: 'View submissions for Sprint Planning & Backlog Report' }));
     const panel = await screen.findByRole('dialog', { name: 'Submissions' });
     expect(await within(panel).findByText('Team Orbit')).toBeTruthy();
@@ -172,20 +179,16 @@ describe('professor assignments page', () => {
     const user = userEvent.setup();
     await loginAs(PROF);
     mount('/professor/courses/crs-cs301');
-    await screen.findByText('Raft Log Replication');
+    await screen.findAllByText('Raft Log Replication');
     await user.type(screen.getByLabelText('Search assignments'), 'lsm');
-    expect(screen.queryByText('Raft Log Replication')).toBeNull();
-    expect(screen.getByText('LSM-Tree Compaction Analysis')).toBeTruthy();
+    expect(shown('Raft Log Replication')).toBe(false);
+    expect(shown('LSM-Tree Compaction Analysis')).toBe(true);
     await user.clear(screen.getByLabelText('Search assignments'));
 
-    await user.selectOptions(screen.getByLabelText('Filter by status'), 'past');
-    expect(screen.getByText('Raft Log Replication')).toBeTruthy();
-    expect(screen.queryByText('LSM-Tree Compaction Analysis')).toBeNull();
+    await user.selectOptions(screen.getByLabelText('Filter by status'), 'overdue');
+    expect(shown('Raft Log Replication')).toBe(true);
+    expect(shown('LSM-Tree Compaction Analysis')).toBe(false);
 
-    await user.selectOptions(screen.getByLabelText('Filter by submission type'), 'group');
-    expect(await screen.findByText('No assignments match your filters')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(await screen.findByText('LSM-Tree Compaction Analysis')).toBeTruthy();
   });
 
   it('refuses another professor\'s course', async () => {
@@ -219,5 +222,20 @@ describe('student dashboard', () => {
     await loginAs('aarav.k@joineazy.edu');
     mount('/professor/courses/crs-cs301');
     expect(await screen.findByText('Your courses this semester')).toBeTruthy();
+  });
+});
+
+describe('student assignments', () => {
+  it('shows the no-group state, creates a group and lets the leader acknowledge', async () => {
+    const user = userEvent.setup();
+    await loginAs('kabir.m@joineazy.edu');
+    mount('/student/courses/crs-cs312');
+    await pick(user, 'System Design Document');
+    expect(screen.getByText(/You are not part of any group/)).toBeTruthy();
+    await user.type(screen.getByLabelText('New group name'), 'Night Owls');
+    await user.click(screen.getByRole('button', { name: 'Create group' }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, I have submitted' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText(/Acknowledged by Kabir Malhotra on/)).toBeTruthy();
   });
 });

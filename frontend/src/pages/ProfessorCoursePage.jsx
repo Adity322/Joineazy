@@ -4,45 +4,15 @@ import { api } from '../api/index.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { AppShell } from '../components/layout/AppShell.jsx';
-import { AssignmentCard } from '../components/professor/AssignmentCard.jsx';
+import { CourseWorkspace } from '../components/courses/CourseWorkspace.jsx';
+import { ProgressBar } from '../components/common/ProgressBar.jsx';
 import { AssignmentFormDialog } from '../components/professor/AssignmentFormDialog.jsx';
 import { SubmissionsPanel } from '../components/professor/SubmissionsPanel.jsx';
 import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { EmptyState, InlineError } from '../components/common/EmptyState.jsx';
-import { IconArrowLeft, IconBook, IconPlus, IconSearch } from '../components/common/Icons.jsx';
+import { IconArrowLeft, IconBook, IconPlus } from '../components/common/Icons.jsx';
 import { accentFor } from '../components/courses/courseTheme.js';
-
-const selectClass =
-  'h-11 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/60 text-base sm:text-sm text-zinc-800 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/15 focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors';
-
-const STATUS_FILTERS = [
-  { value: 'all', label: 'All statuses' },
-  { value: 'upcoming', label: 'Upcoming' },
-  { value: 'past', label: 'Past deadline' },
-  { value: 'complete', label: 'All submitted' },
-];
-const TYPE_FILTERS = [
-  { value: 'all', label: 'All types' },
-  { value: 'individual', label: 'Individual' },
-  { value: 'group', label: 'Group' },
-];
-
-function matches(a, { q, status, type }) {
-  if (q && !a.title.toLowerCase().includes(q.trim().toLowerCase())) return false;
-  if (type !== 'all' && a.submissionType !== type) return false;
-  if (status === 'upcoming') return !a.isOverdue;
-  if (status === 'past') return a.isOverdue;
-  if (status === 'complete') return a.tracking.total > 0 && a.tracking.submitted === a.tracking.total;
-  return true;
-}
-
-// Upcoming deadlines first (soonest on top), then past ones (most recent first).
-function order(list) {
-  const upcoming = list.filter((a) => !a.isOverdue).sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
-  const past = list.filter((a) => a.isOverdue).sort((a, b) => new Date(b.deadline) - new Date(a.deadline));
-  return [...upcoming, ...past];
-}
 
 function Stat({ label, value, tone = '' }) {
   return (
@@ -61,15 +31,12 @@ export function ProfessorCoursePage() {
     return { course, assignments };
   }, [courseId]);
 
-  const [filters, setFilters] = useState({ q: '', status: 'all', type: 'all' });
   const [formState, setFormState] = useState(null); // { mode, assignment? }
   const [panelId, setPanelId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const assignments = data?.assignments;
-  const visible = useMemo(() => (assignments ? order(assignments.filter((a) => matches(a, filters))) : []), [assignments, filters]);
-  const filtersActive = filters.q !== '' || filters.status !== 'all' || filters.type !== 'all';
   const panelAssignment = assignments?.find((a) => a.id === panelId) || null;
 
   const stats = useMemo(() => {
@@ -141,65 +108,33 @@ export function ProfessorCoursePage() {
         </div>
       )}
 
-      {assignments && assignments.length > 0 && (
-        <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-          <div className="relative">
-            <IconSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
-            <input
-              type="search"
-              aria-label="Search assignments"
-              placeholder="Search assignments"
-              value={filters.q}
-              onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
-              className={`${selectClass} w-full pl-10`}
-            />
-          </div>
-          <select aria-label="Filter by status" value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))} className={selectClass}>
-            {STATUS_FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-          <select aria-label="Filter by submission type" value={filters.type} onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))} className={selectClass}>
-            {TYPE_FILTERS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </div>
-      )}
-
-      <div className="mt-6">
-        {!assignments ? (
-          <div className="space-y-4" aria-busy="true" aria-label="Loading assignments">
-            {[0, 1, 2].map((n) => <div key={n} className="h-48 rounded-2xl bg-zinc-200/70 dark:bg-zinc-800/60 animate-pulse" />)}
-          </div>
-        ) : assignments.length === 0 ? (
+      {!assignments ? (
+        <div className="mt-6 h-48 rounded-xl bg-zinc-200/70 dark:bg-zinc-800/60 animate-pulse" aria-busy="true" aria-label="Loading assignments" />
+      ) : assignments.length === 0 ? (
+        <div className="mt-6">
           <EmptyState
             icon={IconBook}
             title="No assignments yet"
             description="Create the first assignment for this course. Students see it as soon as you save."
             action={<Button onClick={() => setFormState({ mode: 'create' })}><IconPlus className="w-4 h-4" />New assignment</Button>}
           />
-        ) : visible.length === 0 ? (
-          <EmptyState
-            icon={IconSearch}
-            title="No assignments match your filters"
-            action={<Button variant="secondary" onClick={() => setFilters({ q: '', status: 'all', type: 'all' })}>Clear filters</Button>}
-          />
-        ) : (
-          <>
-            {filtersActive && (
-              <p className="mb-3 text-sm text-zinc-500 dark:text-zinc-400">Showing {visible.length} of {assignments.length}</p>
-            )}
-            <div className="space-y-4">
-              {visible.map((a) => (
-                <AssignmentCard
-                  key={a.id}
-                  assignment={a}
-                  onEdit={(x) => setFormState({ mode: 'edit', assignment: x })}
-                  onDelete={setDeleteTarget}
-                  onViewSubmissions={(x) => setPanelId(x.id)}
-                />
-              ))}
+        </div>
+      ) : (
+        <CourseWorkspace
+          assignments={assignments}
+          renderActions={(a) => (
+            <div className="space-y-3">
+              <ProgressBar value={a.tracking.submitted} max={a.tracking.total} label="Submission progress" />
+              <p className="text-sm text-zinc-500">{a.tracking.submitted} of {a.tracking.total} {a.submissionType === 'group' ? 'groups' : 'students'} submitted</p>
+              <div className="flex flex-wrap gap-2">
+                <Button aria-label={`View submissions for ${a.title}`} onClick={() => setPanelId(a.id)}>View submissions</Button>
+                <Button variant="secondary" aria-label={`Edit ${a.title}`} onClick={() => setFormState({ mode: 'edit', assignment: a })}>Edit</Button>
+                <Button variant="secondary" aria-label={`Delete ${a.title}`} onClick={() => setDeleteTarget(a)}>Delete</Button>
+              </div>
             </div>
-          </>
-        )}
-      </div>
+          )}
+        />
+      )}
 
       <AssignmentFormDialog
         open={Boolean(formState)}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAsync } from '../../hooks/useAsync.js';
 import { ApiError, SUBMISSION_TYPES, api, hasErrors, validateAssignment } from '../../api/index.js';
 import { useForm } from '../../hooks/useForm.js';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -30,12 +31,16 @@ function Inner({ mode, courseId, assignment, onClose, onSaved }) {
           deadline: toDatetimeLocal(assignment.deadline),
           oneDriveLink: assignment.oneDriveLink,
           submissionType: assignment.submissionType,
+          assignedTo: assignment.assignedTo || null,
         }
-      : { title: '', description: '', deadline: defaultDeadline(), oneDriveLink: '', submissionType: 'individual' }
+      : { title: '', description: '', deadline: defaultDeadline(), oneDriveLink: '', submissionType: 'individual', assignedTo: null }
   );
   const form = useForm(initial, validateAssignment);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const { data: students } = useAsync(() => api.courses.listStudents(courseId), [courseId]);
+  const picked = form.values.assignedTo ?? (students || []).map((s) => s.id);
+  const toggle = (id) => form.setValue('assignedTo', picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
   // The API refuses to change the type once students have submitted.
   const typeLocked = editing && assignment.tracking.submitted > 0;
   const deadlineValid = form.values.deadline && !Number.isNaN(new Date(form.values.deadline).getTime());
@@ -46,6 +51,10 @@ function Inner({ mode, courseId, assignment, onClose, onSaved }) {
     if (submitting) return;
     form.touchAll();
     if (hasErrors(form.clientErrors)) return;
+    if (form.values.submissionType === 'individual' && form.values.assignedTo?.length === 0) {
+      setFormError('Select at least one student.');
+      return;
+    }
     setSubmitting(true);
     setFormError('');
     try {
@@ -156,6 +165,21 @@ function Inner({ mode, courseId, assignment, onClose, onSaved }) {
           {typeLocked && <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">Locked because students have already submitted.</p>}
           {typeError && <p role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">{typeError}</p>}
         </fieldset>
+        {form.values.submissionType === 'individual' ? (
+          <fieldset disabled={submitting}>
+            <legend className="text-sm font-medium mb-1.5">Assign to ({picked.length} of {students?.length ?? 0} students)</legend>
+            <div className="max-h-40 overflow-y-auto rounded-lg border border-zinc-300 dark:border-zinc-700 p-2 grid sm:grid-cols-2 gap-1">
+              {(students || []).map((s) => (
+                <label key={s.id} className="flex items-center gap-2 px-1.5 py-1 text-sm">
+                  <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} />
+                  {s.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <p className="text-xs text-zinc-500">Group work goes to every group in this course.</p>
+        )}
       </form>
     </Modal>
   );

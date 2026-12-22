@@ -1,13 +1,13 @@
 import { ApiError, newId } from './db.js';
 import { request } from './session.js';
 import { assertCourseAccess, enrolledStudentIds, userById } from './selectors.js';
-import { studentStatus } from './status.js';
+import { isAssigned, studentStatus } from './status.js';
 import { hasErrors, validateCourse } from './validators.js';
 
 const ACCENTS = ['indigo', 'emerald', 'amber', 'rose', 'sky', 'violet'];
 
 function courseView(db, course, user) {
-  const assignments = db.assignments.filter((a) => a.courseId === course.id);
+  const assignments = db.assignments.filter((a) => a.courseId === course.id && (user.role !== 'student' || isAssigned(a, user.id)));
   const professor = userById(db, course.professorId);
   const view = {
     id: course.id,
@@ -43,6 +43,13 @@ export function getCourse(courseId) {
     const course = assertCourseAccess(db, user, courseId);
     return courseView(db, course, user);
   });
+}
+export function listStudents(courseId) {
+  return request(({ db, user }) => {
+    assertCourseAccess(db, user, courseId);
+    const ids = enrolledStudentIds(db, courseId);
+    return db.users.filter((u) => ids.includes(u.id)).map((u) => ({ id: u.id, name: u.name }));
+  }, { role: 'professor' });
 }
 export function createCourse(input) {
   return request(

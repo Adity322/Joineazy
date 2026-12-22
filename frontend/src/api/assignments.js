@@ -1,7 +1,7 @@
 import { ApiError, newId } from './db.js';
 import { request } from './session.js';
 import { assertCourseAccess, findAssignment, groupOf, isEnrolled } from './selectors.js';
-import { assignmentView, trackingFor } from './status.js';
+import { assignmentView, isAssigned, trackingFor } from './status.js';
 import { hasErrors, validateAssignment } from './validators.js';
 
 const fail422 = (errors) =>
@@ -13,6 +13,8 @@ const clean = (data) => ({
   deadline: new Date(data.deadline).toISOString(), 
   oneDriveLink: data.oneDriveLink.trim(),
   submissionType: data.submissionType,
+  // null = everyone enrolled; only individual work can target specific students
+  assignedTo: data.submissionType === 'individual' && data.assignedTo?.length ? [...data.assignedTo] : null,
 });
 
 function assertOwner(db, user, assignment) {
@@ -26,7 +28,7 @@ export function listAssignments(courseId) {
   return request(({ db, user }) => {
     assertCourseAccess(db, user, courseId);
     return db.assignments
-      .filter((a) => a.courseId === courseId)
+      .filter((a) => a.courseId === courseId && (user.role !== 'student' || isAssigned(a, user.id)))
       .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
       .map((a) => assignmentView(db, a, user));
   });
@@ -116,6 +118,9 @@ export function acknowledgeAssignment(assignmentId) {
       const assignment = findAssignment(db, assignmentId);
       if (!isEnrolled(db, assignment.courseId, user.id)) {
         throw new ApiError(403, 'You are not enrolled in this course.', { code: 'FORBIDDEN' });
+      }
+      if (!isAssigned(assignment, user.id)) {
+        throw new ApiError(403, 'This assignment is not assigned to you.', { code: 'FORBIDDEN' });
       }
       const now = new Date();
       const record = {

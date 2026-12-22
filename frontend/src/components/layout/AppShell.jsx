@@ -6,6 +6,7 @@ import { Logo } from '../common/Logo.jsx';
 import { ThemeToggle } from '../common/ThemeToggle.jsx';
 import { Button } from '../common/Button.jsx';
 import { IconLogOut } from '../common/Icons.jsx';
+import { Sidebar } from './CourseSidebar.jsx';
 import { homePathFor } from '../../utils/routes.js';
 
 const initials = (name = '') =>
@@ -54,7 +55,10 @@ export function AppShell({ children }) {
           </div>
         </div>
       </header>
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>
+      <div className="lg:flex">
+        <Sidebar />
+        <main className="flex-1 min-w-0 max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>
+      </div>
     </div>
   );
 }

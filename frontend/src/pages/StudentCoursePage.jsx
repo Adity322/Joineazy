@@ -6,13 +6,15 @@ import { AppShell } from '../components/layout/AppShell.jsx';
 import { InlineError } from '../components/common/EmptyState.jsx';
 import { ProgressBar } from '../components/common/ProgressBar.jsx';
 import { IconArrowLeft } from '../components/common/Icons.jsx';
+import { CourseWorkspace, GroupPanel, StudentActions } from '../components/courses/CourseWorkspace.jsx';
 import { accentFor } from '../components/courses/courseTheme.js';
 
-// Course landing for students. The assignment list, acknowledgements and
-// group management are added to this page in the next step.
 export function StudentCoursePage() {
   const { courseId } = useParams();
-  const { data: course, error, reload } = useAsync(() => api.courses.getCourse(courseId), [courseId]);
+  const { data: course, error, reload } = useAsync(async () => {
+    const [course, assignments] = await Promise.all([api.courses.getCourse(courseId), api.assignments.listAssignments(courseId)]);
+    return { ...course, assignments };
+  }, [courseId]);
 
   return (
     <AppShell>
@@ -34,6 +36,12 @@ export function StudentCoursePage() {
               <p className="text-sm font-medium">{course.completedCount} of {course.assignmentCount} assignments done</p>
               <ProgressBar value={course.completedCount} max={course.assignmentCount} label="Course completion" className="mt-3" />
             </div>
+            {course.assignments.length ? (
+              <CourseWorkspace assignments={course.assignments} renderActions={(a) => <StudentActions key={a.id} assignment={a} onChange={reload} />} />
+            ) : (
+              <p className="mt-6 text-sm text-zinc-500">No assignments yet. New work from your professor appears here.</p>
+            )}
+            <GroupPanel courseId={courseId} onChange={reload} />
           </>
         )}
       </div>

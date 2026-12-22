@@ -1,5 +1,7 @@
 import { brief, groupOf, studentsOfCourse, userById } from './selectors.js';
 
+export const isAssigned = (assignment, studentId) => !assignment.assignedTo || assignment.assignedTo.includes(studentId);
+
 const isPastDeadline = (assignment, now) => new Date(assignment.deadline).getTime() < now;
 
 export function studentStatus(db, assignment, student, now = Date.now()) {
@@ -42,7 +44,7 @@ export function trackingFor(db, assignment) {
 
   if (assignment.submissionType === 'individual') {
     unit = 'student';
-    studentsOfCourse(db, assignment.courseId).forEach((student) => {
+    studentsOfCourse(db, assignment.courseId).filter((s) => isAssigned(assignment, s.id)).forEach((student) => {
       const ack = db.acknowledgements.find(
         (a) => a.assignmentId === assignment.id && a.studentId === student.id
       );
