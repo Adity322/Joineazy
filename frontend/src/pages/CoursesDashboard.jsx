@@ -10,21 +10,13 @@ import { CourseFormDialog } from '../components/courses/CourseFormDialog.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { MetricCard } from '../components/common/MetricCard.jsx';
 import { EmptyState, InlineError } from '../components/common/EmptyState.jsx';
 import { IconBook, IconPlus, IconTrash } from '../components/common/Icons.jsx';
 
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-}
-
-function Stat({ label, value, tone = '' }) {
-  return (
-    <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] px-3 py-3 sm:px-6 sm:py-7">
-      <p className="text-xs sm:text-base font-medium text-zinc-500 dark:text-zinc-400">{label}</p>
-      <p className={`mt-1 sm:mt-2 text-2xl sm:text-5xl font-semibold tabular-nums ${tone}`}>{value}</p>
-    </div>
-  );
 }
 
 export function CoursesDashboard() {
@@ -88,7 +80,7 @@ export function CoursesDashboard() {
       {courses && courses.length > 0 && (
         <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-5">
           {stats.map((s) => (
-            <Stat key={s.label} {...s} />
+            <MetricCard key={s.label} {...s} />
           ))}
         </div>
       )}

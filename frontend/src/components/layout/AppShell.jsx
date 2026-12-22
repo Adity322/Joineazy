@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { Logo } from '../common/Logo.jsx';
@@ -17,6 +17,8 @@ export function AppShell({ children }) {
   const { user, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const section = { matrix: 'Class Matrix', deadlines: 'Deadlines', activity: 'Activity Ledger' }[pathname.split('/')[2]] || 'Courses';
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -59,6 +61,11 @@ export function AppShell({ children }) {
             <IconMenu className="w-5 h-5" />
           </button>
           <Logo />
+        </header>
+        <header className="hidden lg:flex sticky top-0 z-30 h-14 px-6 items-center gap-2 text-sm border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-[#121214]/80 backdrop-blur-sm">
+          <span className="text-zinc-400">{user.role === 'professor' ? 'Professor' : 'Student'}</span>
+          <span className="text-zinc-300 dark:text-zinc-700">/</span>
+          <span className="font-semibold tracking-tight">{section}</span>
         </header>
         <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>
       </div>

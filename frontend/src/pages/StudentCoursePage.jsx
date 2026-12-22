@@ -6,7 +6,8 @@ import { AppShell } from '../components/layout/AppShell.jsx';
 import { InlineError } from '../components/common/EmptyState.jsx';
 import { ProgressCard } from '../components/student/ProgressCard.jsx';
 import { IconArrowLeft } from '../components/common/Icons.jsx';
-import { CourseWorkspace, GroupPanel, StudentActions } from '../components/courses/CourseWorkspace.jsx';
+import { CourseWorkspace, StudentActions } from '../components/courses/CourseWorkspace.jsx';
+import { GroupPanel } from '../components/courses/GroupPanel.jsx';
 import { accentFor } from '../components/courses/courseTheme.js';
 
 export function StudentCoursePage() {

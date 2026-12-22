@@ -11,16 +11,9 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { EmptyState, InlineError } from '../components/common/EmptyState.jsx';
 import { IconArrowLeft, IconBook, IconPlus } from '../components/common/Icons.jsx';
+import { GroupPanel } from '../components/courses/GroupPanel.jsx';
+import { MetricCard } from '../components/common/MetricCard.jsx';
 import { accentFor } from '../components/courses/courseTheme.js';
-
-function Stat({ label, value, tone = '' }) {
-  return (
-    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] px-4 py-3">
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
-      <p className={`mt-0.5 text-2xl font-semibold tabular-nums ${tone}`}>{value}</p>
-    </div>
-  );
-}
 
 export function ProfessorCoursePage() {
   const { courseId } = useParams();
@@ -98,10 +91,11 @@ export function ProfessorCoursePage() {
       </div>
 
       {stats && (
-        <div className="mt-6 grid grid-cols-3 gap-3 max-w-xl">
-          <Stat label="Assignments" value={stats.count} />
-          <Stat label="Avg. submitted" value={`${stats.avg}%`} />
-          <Stat label="Need follow-up" value={stats.followUp} tone={stats.followUp ? 'text-rose-600 dark:text-rose-400' : ''} />
+        <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <MetricCard label="Students" value={course?.studentCount ?? 0} />
+          <MetricCard label="Assignments" value={stats.count} />
+          <MetricCard label="Avg. submitted" value={`${stats.avg}%`} />
+          <MetricCard label="Need follow-up" value={stats.followUp} tone={stats.followUp ? 'text-rose-600 dark:text-rose-400' : ''} />
         </div>
       )}
 
@@ -130,6 +124,8 @@ export function ProfessorCoursePage() {
           )}
         />
       )}
+
+      {course && <GroupPanel courseId={courseId} />}
 
       <AssignmentFormDialog
         open={Boolean(formState)}
