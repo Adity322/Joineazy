@@ -74,12 +74,27 @@ export function createCourse(input) {
         accent: ACCENTS[db.courses.length % ACCENTS.length],
       };
       db.courses.push(course);
-      db.users
-        .filter((u) => u.role === 'student')
-        .forEach((s) => db.enrollments.push({ courseId: course.id, studentId: s.id }));
       save();
       return courseView(db, course, user);
     },
     { role: 'professor' }
+  );
+}
+
+export function joinCourse(code) {
+  return request(
+    ({ db, user, save }) => {
+      const wanted = String(code || '').trim().toUpperCase();
+      if (!wanted) throw new ApiError(422, 'Enter a course code.', { code: 'VALIDATION' });
+      const course = db.courses.find((c) => c.code === wanted);
+      if (!course) throw new ApiError(404, 'No course has that code. Check it with your professor.', { code: 'NOT_FOUND' });
+      if (enrolledStudentIds(db, course.id).includes(user.id)) {
+        throw new ApiError(409, 'You are already in this course.', { code: 'ALREADY_ENROLLED' });
+      }
+      db.enrollments.push({ courseId: course.id, studentId: user.id });
+      save();
+      return courseView(db, course, user);
+    },
+    { role: 'student' }
   );
 }

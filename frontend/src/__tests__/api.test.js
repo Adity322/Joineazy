@@ -52,10 +52,10 @@ describe('auth', () => {
     expect(bad.fields.password).toBeTruthy();
   });
 
-  it('registers with a role, enrols new students and rejects duplicates and weak passwords', async () => {
+  it('registers with a role, starts new students unenrolled and rejects duplicates and weak passwords', async () => {
     const { user } = await api.auth.register({ name: 'New Student', email: 'New@Test.com', password: 'Passw0rdX', role: 'student' });
     expect(user.role).toBe('student');
-    expect((await api.courses.listMyCourses()).length).toBe(4);
+    expect((await api.courses.listMyCourses()).length).toBe(0);
 
     const dup = await rejects(api.auth.register({ name: 'Again', email: 'new@test.com', password: 'Passw0rdX', role: 'student' }));
     expect(dup.status).toBe(409);

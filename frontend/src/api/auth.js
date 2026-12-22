@@ -29,9 +29,6 @@ export async function register(input) {
     createdAt: new Date().toISOString(),
   };
   db.users.push(user);
-  if (user.role === 'student') {
-    db.courses.forEach((c) => db.enrollments.push({ courseId: c.id, studentId: user.id }));
-  }
   writeDb(db);
   const token = signToken(user);
   saveSession(token);

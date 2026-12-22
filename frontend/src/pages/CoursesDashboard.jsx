@@ -5,6 +5,7 @@ import { useAsync } from '../hooks/useAsync.js';
 import { homePathFor } from '../utils/routes.js';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { CourseCard, CourseCardSkeleton } from '../components/courses/CourseCard.jsx';
+import { JoinCourse } from '../components/courses/JoinCourse.jsx';
 import { CourseFormDialog } from '../components/courses/CourseFormDialog.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { EmptyState, InlineError } from '../components/common/EmptyState.jsx';
@@ -73,6 +74,8 @@ export function CoursesDashboard() {
         </div>
       )}
 
+      {!isProfessor && <JoinCourse onJoined={reload} />}
+
       <div className="mt-8">
         {error && !courses ? (
           <InlineError message={error.message || 'Could not load your courses.'} onRetry={reload} />
@@ -84,7 +87,7 @@ export function CoursesDashboard() {
           <EmptyState
             icon={IconBook}
             title={isProfessor ? 'You are not teaching any courses yet' : 'You are not enrolled in any courses'}
-            description={isProfessor ? 'Create your first course to start adding assignments.' : 'Courses you are enrolled in this semester will show up here.'}
+            description={isProfessor ? 'Create your first course to start adding assignments.' : 'Enter a course code from your professor to join your first course.'}
             action={isProfessor && <Button onClick={() => setCreating(true)}><IconPlus className="w-4 h-4" />Create a course</Button>}
           />
         ) : (

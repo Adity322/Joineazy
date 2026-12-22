@@ -231,3 +231,19 @@ describe('student assignments', () => {
     expect(await screen.findByText(/Acknowledged by Kabir Malhotra on/)).toBeTruthy();
   });
 });
+
+describe('joining a course', () => {
+  it('starts a new student with no courses and joins one by code', async () => {
+    const user = userEvent.setup();
+    await api.auth.register({ name: 'New Student', email: 'new.s@joineazy.edu', password: 'Demo@2026', confirmPassword: 'Demo@2026', role: 'student' });
+    mount('/student');
+    expect(await screen.findByText('You are not enrolled in any courses')).toBeTruthy();
+    await user.type(screen.getByLabelText('Course code'), 'nope1');
+    await user.click(screen.getByRole('button', { name: 'Join course' }));
+    expect(await screen.findByText(/No course has that code/)).toBeTruthy();
+    await user.clear(screen.getByLabelText('Course code'));
+    await user.type(screen.getByLabelText('Course code'), 'cs301');
+    await user.click(screen.getByRole('button', { name: 'Join course' }));
+    expect(await screen.findByRole('link', { name: 'CS301 Distributed Systems' })).toBeTruthy();
+  });
+});
