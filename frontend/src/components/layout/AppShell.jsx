@@ -6,7 +6,7 @@ import { Logo } from '../common/Logo.jsx';
 import { ThemeToggle } from '../common/ThemeToggle.jsx';
 import { Button } from '../common/Button.jsx';
 import { IconLogOut } from '../common/Icons.jsx';
-import { Sidebar } from './CourseSidebar.jsx';
+import { SidebarNav } from './CourseSidebar.jsx';
 import { homePathFor } from '../../utils/routes.js';
 
 const initials = (name = '') =>
@@ -16,6 +16,7 @@ export function AppShell({ children }) {
   const { user, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -25,39 +26,52 @@ export function AppShell({ children }) {
     navigate('/login', { replace: true });
   };
 
-  return (
-    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0B0B0C] text-zinc-900 dark:text-zinc-100">
-      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-[#0B0B0C]/80 backdrop-blur">
-        <div className="max-w-6xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link to={homePathFor(user.role)} aria-label="Joineazy home" className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 dark:focus-visible:ring-zinc-100/40">
-              <Logo />
-            </Link>
-            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
-              {user.role}
-            </span>
+  const panel = (
+    <aside className="flex flex-col h-full w-64 bg-[#F7F7F5] dark:bg-[#0B0B0C] border-r border-zinc-200 dark:border-zinc-800">
+      <Link to={homePathFor(user.role)} aria-label="Joineazy home" className="h-14 px-4 shrink-0 flex items-center gap-2.5 border-b border-zinc-200 dark:border-zinc-800">
+        <span className="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-mono text-xs font-semibold">JE</span>
+        <span className="leading-tight">
+          <span className="block text-[13px] font-semibold">Joineazy</span>
+          <span className="block text-[11px] text-zinc-500">Academic Review</span>
+        </span>
+      </Link>
+      <SidebarNav onNavigate={() => setOpen(false)} />
+      <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center justify-center text-xs font-semibold shrink-0" aria-hidden="true">
+            {initials(user.name)}
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center justify-center text-xs font-semibold shrink-0" aria-hidden="true">
-                {initials(user.name)}
-              </div>
-              <div className="hidden md:block min-w-0 leading-tight">
-                <p className="text-sm font-medium truncate max-w-[180px]">{user.name}</p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-[180px]">{user.email}</p>
-              </div>
-            </div>
-            <ThemeToggle />
-            <Button variant="secondary" onClick={handleLogout} loading={loggingOut} className="h-10 px-3" aria-label="Log out">
-              {!loggingOut && <IconLogOut className="w-4 h-4" />}
-              <span className="hidden sm:inline">Log out</span>
-            </Button>
+          <div className="min-w-0 leading-tight">
+            <p className="text-[13px] font-medium truncate">{user.name}</p>
+            <p className="text-[11px] text-zinc-500 truncate capitalize">{user.role}</p>
           </div>
         </div>
-      </header>
-      <div className="lg:flex">
-        <Sidebar />
-        <main className="flex-1 min-w-0 max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>
+        <div className="flex items-center justify-between gap-2">
+          <Button variant="secondary" onClick={handleLogout} loading={loggingOut} className="h-9 px-3">
+            {!loggingOut && <IconLogOut className="w-4 h-4" />}
+            Log out
+          </Button>
+          <ThemeToggle />
+        </div>
+      </div>
+    </aside>
+  );
+
+  return (
+    <div className="min-h-screen lg:flex bg-[#F7F7F5] dark:bg-[#0B0B0C] text-zinc-900 dark:text-zinc-100">
+      <div className="hidden lg:block shrink-0 h-screen sticky top-0">{panel}</div>
+      {open && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
+          <div className="relative h-full w-64">{panel}</div>
+        </div>
+      )}
+      <div className="flex-1 min-w-0">
+        <header className="lg:hidden sticky top-0 z-30 h-14 px-4 flex items-center gap-3 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0C]">
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="text-sm font-medium">☰ Menu</button>
+          <Logo />
+        </header>
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>
       </div>
     </div>
   );

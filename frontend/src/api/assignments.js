@@ -1,7 +1,7 @@
 import { ApiError, newId } from './db.js';
 import { request } from './session.js';
 import { assertCourseAccess, findAssignment, groupOf, isEnrolled } from './selectors.js';
-import { assignmentView, isAssigned, trackingFor } from './status.js';
+import { assignmentView, isAssigned, studentStatus, trackingFor } from './status.js';
 import { hasErrors, validateAssignment } from './validators.js';
 
 const fail422 = (errors) =>
@@ -102,6 +102,25 @@ export function deleteAssignment(assignmentId) {
     { role: 'professor' }
   );
 }
+// One cross-course snapshot for the matrix, deadlines and activity pages.
+export function overview() {
+  return request(({ db, user }) => {
+    const courses = db.courses.filter((c) => (user.role === 'professor' ? c.professorId === user.id : isEnrolled(db, c.id, user.id)));
+    return courses.map((c) => {
+      const students = db.users.filter((u) => u.role === 'student' && isEnrolled(db, c.id, u.id) && (user.role === 'professor' || u.id === user.id));
+      const assignments = db.assignments
+        .filter((a) => a.courseId === c.id && students.some((s) => isAssigned(a, s.id)))
+        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+      const rows = students.map((s) => ({
+        id: s.id,
+        name: s.name,
+        cells: assignments.map((a) => (isAssigned(a, s.id) ? studentStatus(db, a, s) : null)),
+      }));
+      return { id: c.id, code: c.code, name: c.name, assignments, rows };
+    });
+  });
+}
+
 export function getTracking(assignmentId) {
   return request(
     ({ db, user }) => {

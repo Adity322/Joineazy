@@ -64,7 +64,7 @@ describe('login flow', () => {
     mount('/login');
     await login(user, 'aarav.k@joineazy.edu');
     expect(await screen.findByText('Your courses this semester')).toBeTruthy();
-    expect(await screen.findByText('Distributed Systems')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Distributed Systems' })).toBeTruthy();
     expect(getCurrentSession().user.role).toBe('student');
   });
 

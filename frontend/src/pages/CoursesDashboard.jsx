@@ -51,7 +51,7 @@ export function CoursesDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            {greeting()}, {user.name.split(' ')[0]}
+            {greeting()}, {user.name.replace(/^(Dr|Prof)\.?\s+/i, '').split(' ')[0]}
           </p>
           <h1 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight">
             {isProfessor ? 'Courses you teach' : 'Your courses this semester'}
