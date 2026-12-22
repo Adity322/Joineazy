@@ -1,8 +1,6 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { api } from '../../api/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { useAsync } from '../../hooks/useAsync.js';
 import { homePathFor } from '../../utils/routes.js';
 import { IconActivity, IconBook, IconCalendar, IconGrid } from '../common/Icons.jsx';
 
@@ -14,10 +12,9 @@ export function SidebarNav({ onNavigate }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const home = homePathFor(user.role);
-  const { data: courses } = useAsync(() => api.courses.listMyCourses(), []);
   const inCourses = pathname === home || pathname.startsWith(`${home}/courses`);
   const items = [
-    { to: home, label: 'Assignments', Icon: IconBook, active: inCourses },
+    { to: home, label: 'Courses', Icon: IconBook, active: inCourses },
     user.role === 'professor' ? { to: `${home}/matrix`, label: 'Class Matrix', Icon: IconGrid } : { to: `${home}/deadlines`, label: 'Deadlines', Icon: IconCalendar },
     { to: `${home}/activity`, label: 'Activity Ledger', Icon: IconActivity },
   ];
@@ -29,15 +26,6 @@ export function SidebarNav({ onNavigate }) {
           <NavLink key={to} end to={to} onClick={onNavigate} className={({ isActive }) => cls(active ?? isActive)}>
             <Icon className="w-4 h-4 shrink-0" />
             {label}
-          </NavLink>
-        ))}
-      </div>
-      <div className="space-y-1">
-        <p className={heading}>Courses</p>
-        {(courses || []).map((c) => (
-          <NavLink key={c.id} to={`${home}/courses/${c.id}`} onClick={onNavigate} className={({ isActive }) => cls(isActive)}>
-            <span className="font-mono text-[11px]">{c.code}</span>
-            <span className="truncate">{c.name}</span>
           </NavLink>
         ))}
       </div>

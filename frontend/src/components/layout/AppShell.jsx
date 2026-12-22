@@ -6,6 +6,7 @@ import { Logo } from '../common/Logo.jsx';
 import { ThemeToggle } from '../common/ThemeToggle.jsx';
 import { Button } from '../common/Button.jsx';
 import { IconLogOut } from '../common/Icons.jsx';
+import { ProfileMenu } from './ProfileMenu.jsx';
 import { SidebarNav } from './CourseSidebar.jsx';
 import { homePathFor } from '../../utils/routes.js';
 
@@ -36,23 +37,9 @@ export function AppShell({ children }) {
         </span>
       </Link>
       <SidebarNav onNavigate={() => setOpen(false)} />
-      <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 flex items-center justify-center text-xs font-semibold shrink-0" aria-hidden="true">
-            {initials(user.name)}
-          </div>
-          <div className="min-w-0 leading-tight">
-            <p className="text-[13px] font-medium truncate">{user.name}</p>
-            <p className="text-[11px] text-zinc-500 truncate capitalize">{user.role}</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <Button variant="secondary" onClick={handleLogout} loading={loggingOut} className="h-9 px-3">
-            {!loggingOut && <IconLogOut className="w-4 h-4" />}
-            Log out
-          </Button>
-          <ThemeToggle />
-        </div>
+      <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 flex items-end gap-2">
+        <div className="flex-1 min-w-0"><ProfileMenu user={user} onSignOut={handleLogout} /></div>
+        <ThemeToggle />
       </div>
     </aside>
   );

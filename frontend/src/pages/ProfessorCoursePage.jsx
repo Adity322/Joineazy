@@ -4,10 +4,9 @@ import { api } from '../api/index.js';
 import { useAsync } from '../hooks/useAsync.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { AppShell } from '../components/layout/AppShell.jsx';
+import { Roster } from '../components/professor/Roster.jsx';
 import { CourseWorkspace } from '../components/courses/CourseWorkspace.jsx';
-import { ProgressBar } from '../components/common/ProgressBar.jsx';
 import { AssignmentFormDialog } from '../components/professor/AssignmentFormDialog.jsx';
-import { SubmissionsPanel } from '../components/professor/SubmissionsPanel.jsx';
 import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { EmptyState, InlineError } from '../components/common/EmptyState.jsx';
@@ -32,12 +31,10 @@ export function ProfessorCoursePage() {
   }, [courseId]);
 
   const [formState, setFormState] = useState(null); // { mode, assignment? }
-  const [panelId, setPanelId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const assignments = data?.assignments;
-  const panelAssignment = assignments?.find((a) => a.id === panelId) || null;
 
   const stats = useMemo(() => {
     if (!assignments) return null;
@@ -123,11 +120,9 @@ export function ProfessorCoursePage() {
         <CourseWorkspace
           assignments={assignments}
           renderActions={(a) => (
-            <div className="space-y-3">
-              <ProgressBar value={a.tracking.submitted} max={a.tracking.total} label="Submission progress" />
-              <p className="text-sm text-zinc-500">{a.tracking.submitted} of {a.tracking.total} {a.submissionType === 'group' ? 'groups' : 'students'} submitted</p>
-              <div className="flex flex-wrap gap-2">
-                <Button aria-label={`View submissions for ${a.title}`} onClick={() => setPanelId(a.id)}>View submissions</Button>
+            <div className="space-y-4">
+              <Roster key={a.id} assignment={a} />
+              <div className="flex gap-2">
                 <Button variant="secondary" aria-label={`Edit ${a.title}`} onClick={() => setFormState({ mode: 'edit', assignment: a })}>Edit</Button>
                 <Button variant="secondary" aria-label={`Delete ${a.title}`} onClick={() => setDeleteTarget(a)}>Delete</Button>
               </div>
@@ -147,7 +142,6 @@ export function ProfessorCoursePage() {
           reload();
         }}
       />
-      {panelAssignment && <SubmissionsPanel assignment={panelAssignment} onClose={() => setPanelId(null)} />}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Delete assignment?"

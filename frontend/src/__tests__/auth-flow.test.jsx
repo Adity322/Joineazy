@@ -83,7 +83,8 @@ describe('login flow', () => {
     mount('/login');
     await login(user, 'diya.m@joineazy.edu');
     await screen.findByText('Your courses this semester');
-    await user.click(screen.getByRole('button', { name: 'Log out' }));
+    await user.click(screen.getByRole('button', { name: /Diya Menon/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByText('Welcome back')).toBeTruthy();
     expect(getCurrentSession()).toBeNull();
     cleanup();

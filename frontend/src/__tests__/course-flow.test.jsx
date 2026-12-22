@@ -49,7 +49,7 @@ describe('professor dashboard', () => {
     await user.click(link);
     expect(await screen.findByRole('heading', { name: 'Distributed Systems' })).toBeTruthy();
     expect((await screen.findAllByText('Raft Log Replication')).length).toBeGreaterThan(0);
-    expect(screen.getByText('3 of 5 students submitted')).toBeTruthy();
+    expect(await screen.findByText('3 of 5 students submitted')).toBeTruthy();
   });
 
   it('lets a professor create a course', async () => {
@@ -142,37 +142,25 @@ describe('professor assignments page', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('drills down into who has and has not submitted (individual)', async () => {
+  it('lists who has and has not submitted inside the assignment panel', async () => {
     const user = userEvent.setup();
     await loginAs(PROF);
     mount('/professor/courses/crs-cs301');
-    await user.click(await screen.findByRole('button', { name: 'View submissions for Raft Log Replication' }));
-    const panel = await screen.findByRole('dialog', { name: 'Submissions' });
-    expect(await within(panel).findByText(/of 5 students submitted/)).toBeTruthy();
-    expect(within(panel).getByText('Aarav Kulkarni')).toBeTruthy();
-    expect(within(panel).getByText('Sneha Verma')).toBeTruthy();
-    expect(within(panel).getByText('Late')).toBeTruthy();
-
-    await user.click(within(panel).getByRole('tab', { name: 'Pending (2)' }));
-    expect(within(panel).getByText('Kabir Malhotra')).toBeTruthy();
-    expect(within(panel).getByText('Rohan Chatterjee')).toBeTruthy();
-    expect(within(panel).getAllByText('Overdue')).toHaveLength(2);
+    await pick(user, 'Raft Log Replication');
+    await user.click(await screen.findByRole('button', { name: 'Pending (2)' }));
+    expect(screen.getByText('Kabir Malhotra')).toBeTruthy();
+    expect(screen.queryByText('Aarav Kulkarni')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('counts groups for group assignments and lists students without a group', async () => {
     const user = userEvent.setup();
     await loginAs(PROF);
     mount('/professor/courses/crs-cs312');
-    expect(await screen.findByText('1 of 2 groups submitted')).toBeTruthy();
     await pick(user, 'Sprint Planning & Backlog Report');
-    await user.click(screen.getByRole('button', { name: 'View submissions for Sprint Planning & Backlog Report' }));
-    const panel = await screen.findByRole('dialog', { name: 'Submissions' });
-    expect(await within(panel).findByText('Team Orbit')).toBeTruthy();
-    expect(within(panel).getByText(/Acknowledged by Aarav Kulkarni/)).toBeTruthy();
-    expect(within(panel).getByText('Students without a group (1)')).toBeTruthy();
-    expect(within(panel).getByText('Kabir Malhotra')).toBeTruthy();
-    await user.click(within(panel).getByRole('tab', { name: 'Pending (1)' }));
-    expect(within(panel).getByText('Byte Brigade')).toBeTruthy();
+    expect(await screen.findByText('1 of 2 groups submitted')).toBeTruthy();
+    expect(screen.getByText(/Acknowledged by Aarav Kulkarni/)).toBeTruthy();
+    expect(screen.getByText('Students without a group: Kabir Malhotra')).toBeTruthy();
   });
 
   it('filters by search text, status and shows a clear-filters empty state', async () => {
