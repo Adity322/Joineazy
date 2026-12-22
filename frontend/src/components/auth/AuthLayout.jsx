@@ -1,37 +1,22 @@
 import React from 'react';
 import { Logo } from '../common/Logo.jsx';
 import { ThemeToggle } from '../common/ThemeToggle.jsx';
-
-const POINTS = [
-  'Course dashboards for professors and students',
-  'Individual and group submissions, tracked live',
-  'Leader-only group acknowledgements with timestamps',
-];
+import { Link } from 'react-router-dom';
 
 export function AuthLayout({ title, subtitle, children, footer }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-[1.05fr_1fr] bg-[#F7F7F5] dark:bg-[#0B0B0C]">
-      <aside
-        className="relative hidden lg:flex flex-col justify-between p-12 text-white bg-zinc-900 bg-cover bg-center overflow-hidden"
-        style={{ backgroundImage: "url('/login-hero.jpg')" }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-zinc-950/90 via-zinc-900/80 to-zinc-900/60" />
-        <Logo light className="relative" />
-        <div className="relative max-w-md">
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight">
-            Assignments, groups and submissions in one calm workspace.
-          </h2>
-          <ul className="mt-8 space-y-3 text-sm text-zinc-200">
-            {POINTS.map((p) => (
-              <li key={p} className="flex items-start gap-3">
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                {p}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="relative text-xs text-zinc-400">Frontend Intern · Round 2</p>
-      </aside>
+    <div className="min-h-screen grid lg:grid-cols-[5fr_7fr] bg-[#F7F7F5] dark:bg-[#0B0B0C]">
+    <aside
+  className="relative hidden lg:flex flex-col justify-between p-10 text-white bg-zinc-900 bg-cover bg-center overflow-hidden"
+  style={{ backgroundImage: "url('/login-hero.jpg')" }}
+>
+  <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60" />
+  <div className="relative flex items-center justify-between gap-4">
+    <Link to="/" className="text-sm font-medium hover:underline">← Back to homepage</Link>
+    <Logo light />
+  </div>
+  <p className="relative font-mono text-xs text-zinc-300">Joineazy Academic Review · Sem V</p>
+</aside>
 
       <main className="flex flex-col min-h-screen">
         <div className="flex items-center justify-between px-5 sm:px-8 pt-5">

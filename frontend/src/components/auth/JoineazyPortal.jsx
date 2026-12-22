@@ -293,6 +293,7 @@ function UserAvatar({ user, avatars = {}, className = 'w-8 h-8 rounded-md', text
 export function JoineazyPortal({
   onLogin,
   onSignIn,
+  onRegister,
   initialView = 'home',
   theme: controlledTheme,
   onToggleTheme,
@@ -773,10 +774,10 @@ export function JoineazyPortal({
 
               <button
                 type="button"
-                onClick={() => navigateToLogin('student')}
-                className="hidden sm:inline-flex h-9 px-4 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-white items-center gap-1.5 transition-colors"
+                onClick={onRegister}
+                className="inline-flex h-9 px-3 sm:px-4 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-white items-center gap-1.5 transition-colors"
               >
-                <span>Open Portal</span>
+                <span>Register</span>
               </button>
               <button
                 type="button"
@@ -812,10 +813,10 @@ export function JoineazyPortal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigateToLogin('admin')}
+                  onClick={onRegister}
                   className="h-9 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-medium"
                 >
-                  Open Portal
+                  Register
                 </button>
               </div>
             </div>
@@ -852,10 +853,10 @@ export function JoineazyPortal({
 
                   <button
                     type="button"
-                    onClick={() => navigateToLogin('admin')}
+                    onClick={onRegister}
                     className="h-10 px-5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm font-medium hover:bg-[#F1F1EE] dark:hover:bg-[#18181B] transition-colors"
                   >
-                    Sign in as Professor
+                    Create an account
                   </button>
                 </div>
               </div>
