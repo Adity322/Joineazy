@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { IconAlert, IconEye, IconEyeOff } from './Icons.jsx';
 
-const base =
+export const base =
   'w-full h-11 px-3.5 rounded-lg border bg-white dark:bg-zinc-900/60 text-base sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 transition-colors focus:outline-none focus:ring-2 disabled:opacity-60';
-const ok =
+export const ok =
   'border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-100 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/15';
-const bad = 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20';
+export const bad = 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20';
 
 export function FormField({ id, label, error, hint, trailing, className = '', inputClassName = '', ...inputProps }) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -113,6 +113,39 @@ export function PasswordStrength({ password }) {
         ))}
       </div>
       <p className={`mt-1 text-xs font-medium ${level.text}`}>Password strength: {level.label}</p>
+    </div>
+  );
+}
+
+export function TextAreaField({ id, label, error, hint, counter, className = '', rows = 4, ...props }) {
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  return (
+    <div className={className}>
+      <div className="flex items-center justify-between mb-1.5">
+        <label htmlFor={id} className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          {label}
+        </label>
+        {counter}
+      </div>
+      <textarea
+        id={id}
+        name={id}
+        rows={rows}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        className={`${base} h-auto py-2.5 leading-relaxed resize-y min-h-[104px] ${error ? bad : ok}`}
+        {...props}
+      />
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs text-rose-600 dark:text-rose-400">
+          <IconAlert className="w-3.5 h-3.5 mt-px shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

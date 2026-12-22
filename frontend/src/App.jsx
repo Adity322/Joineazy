@@ -5,7 +5,9 @@ import { homePathFor } from './utils/routes.js';
 import { ProtectedRoute, PublicOnlyRoute } from './components/auth/ProtectedRoute.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
-import { DashboardPage } from './pages/DashboardPage.jsx';
+import { CoursesDashboard } from './pages/CoursesDashboard.jsx';
+import { ProfessorCoursePage } from './pages/ProfessorCoursePage.jsx';
+import { StudentCoursePage } from './pages/StudentCoursePage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 
 function RootRedirect() {
@@ -24,10 +26,12 @@ export default function App() {
       </Route>
 
       <Route element={<ProtectedRoute role="professor" />}>
-        <Route path="/professor/*" element={<DashboardPage />} />
+        <Route path="/professor" element={<CoursesDashboard />} />
+        <Route path="/professor/courses/:courseId" element={<ProfessorCoursePage />} />
       </Route>
       <Route element={<ProtectedRoute role="student" />}>
-        <Route path="/student/*" element={<DashboardPage />} />
+        <Route path="/student" element={<CoursesDashboard />} />
+        <Route path="/student/courses/:courseId" element={<StudentCoursePage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
