@@ -173,7 +173,7 @@ describe('professor assignments page', () => {
     expect(shown('LSM-Tree Compaction Analysis')).toBe(true);
     await user.clear(screen.getByLabelText('Search assignments'));
 
-    await user.selectOptions(screen.getByLabelText('Filter by status'), 'overdue');
+    await user.click(screen.getByRole('button', { name: 'overdue' }));
     expect(shown('Raft Log Replication')).toBe(true);
     expect(shown('LSM-Tree Compaction Analysis')).toBe(false);
 

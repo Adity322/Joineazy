@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatDateTime } from '../../utils/dates.js';
 import { Button } from '../common/Button.jsx';
@@ -30,63 +31,80 @@ export function CourseWorkspace({ assignments, renderActions }) {
     if (status === 'overdue' && (done || !a.isOverdue)) return false;
     return `${a.title} ${a.description}`.toLowerCase().includes(q.trim().toLowerCase());
   });
-  const active = visible.find((a) => a.id === selected) || visible[0];
+  const isMobile = useMediaQuery('(max-width: 1023px)');
+  // Phones and tablets start closed; desktop always shows one assignment.
+  const active = visible.find((a) => a.id === selected) || (isMobile ? undefined : visible[0]);
+
+  const details = (a) => (
+    <>
+      {isMobile && <p className={label}>{a.submissionType === 'group' ? 'Group' : 'Individual'} submission</p>}
+            <section>
+              <h3 className={`${label} mb-2`}>Brief and deliverables</h3>
+              <p className="text-sm leading-relaxed whitespace-pre-line break-words">{a.description}</p>
+            </section>
+            <div className="rounded-lg bg-[#F7F7F5] dark:bg-[#0B0B0C] border border-zinc-200 dark:border-zinc-800 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className={label}>OneDrive folder</p>
+                <p className="text-xs truncate">{a.oneDriveLink}</p>
+              </div>
+              <a href={a.oneDriveLink} target="_blank" rel="noopener noreferrer" className="text-sm font-medium underline">Open OneDrive</a>
+            </div>
+      {renderActions(a)}
+    </>
+  );
 
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <input type="search" aria-label="Search assignments" placeholder="Search assignments" value={q} onChange={(e) => setQ(e.target.value)} className={input} />
-        <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)} className={input}>
-          <option value="all">All</option>
-          <option value="pending">Pending</option>
-          <option value="submitted">Submitted</option>
-          <option value="overdue">Overdue</option>
-        </select>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <input type="search" aria-label="Search assignments" placeholder="Search assignments" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 w-full sm:w-64 px-4 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:focus:ring-zinc-100/30" />
+        <div role="group" aria-label="Filter by status" className="grid grid-cols-4 sm:flex gap-1 p-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214]">
+          {['all', 'pending', 'submitted', 'overdue'].map((id) => (
+            <button key={id} type="button" aria-pressed={status === id} onClick={() => setStatus(id)} className={`h-8 sm:px-4 rounded-full text-xs font-medium capitalize transition-colors ${status === id ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
+              {id}
+            </button>
+          ))}
+        </div>
       </div>
-      {!active ? (
+      {!visible.length ? (
         <p className={`${card} p-10 text-center text-sm text-zinc-500`}>No assignments match your filter.</p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-12 items-start">
           <ul className={`${card} lg:col-span-5 divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden`}>
             {visible.map((a) => {
               const s = statusOf(a);
+              const open = a.id === active?.id;
               return (
                 <li key={a.id}>
-                  <button type="button" aria-pressed={a.id === active.id} onClick={() => setSelected(a.id)} className={`w-full text-left p-3.5 border-l-2 ${a.id === active.id ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900/[0.04] dark:bg-zinc-100/[0.06]' : 'border-transparent hover:bg-zinc-50 dark:hover:bg-zinc-900/40'}`}>
-                    <span className="block text-sm font-medium">{a.title}</span>
-                    <span className="mt-1.5 flex justify-between gap-2 text-xs">
-                      <span className={s.tone}>{s.text}</span>
-                      <span className={a.isOverdue ? 'text-red-600' : 'text-zinc-500'}>{formatDateTime(a.deadline)}</span>
+                  <button type="button" aria-pressed={isMobile ? undefined : open} aria-expanded={isMobile ? open : undefined} onClick={() => setSelected(isMobile && open ? null : a.id)} className={`w-full flex items-center gap-3 text-left p-4 lg:p-3.5 border-l-2 ${open ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900/[0.04] dark:bg-zinc-100/[0.06]' : 'border-transparent hover:bg-zinc-50 dark:hover:bg-zinc-900/40'}`}>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-sm font-medium">{a.title}</span>
+                      <span className="mt-1.5 flex flex-wrap justify-between gap-x-2 text-xs">
+                        <span className={s.tone}>{s.text}</span>
+                        <span className={a.isOverdue ? 'text-red-600' : 'text-zinc-500'}>{formatDateTime(a.deadline)}</span>
+                      </span>
                     </span>
+                    {isMobile && <span aria-hidden="true" className={`text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>}
                   </button>
+                  {isMobile && open && <div className="p-4 space-y-4 border-t border-zinc-100 dark:border-zinc-800 animate-fade-in">{details(a)}</div>}
                 </li>
               );
             })}
           </ul>
-          <article className={`${card} lg:col-span-7 p-5 space-y-5`}>
-            <header className="flex flex-wrap justify-between gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
-              <div>
-                <h2 className="text-lg font-semibold">{active.title}</h2>
-                <p className={label}>{active.submissionType === 'group' ? 'Group' : 'Individual'} submission</p>
-              </div>
-              <div className="sm:text-right">
-                <p className={label}>Deadline</p>
-                <p className={`text-sm font-medium ${active.isOverdue ? 'text-red-600' : ''}`}>{formatDateTime(active.deadline)}</p>
-              </div>
-            </header>
-            <section>
-              <h3 className={`${label} mb-2`}>Brief and deliverables</h3>
-              <p className="text-sm leading-relaxed whitespace-pre-line break-words">{active.description}</p>
-            </section>
-            <div className="rounded-lg bg-[#F7F7F5] dark:bg-[#0B0B0C] border border-zinc-200 dark:border-zinc-800 p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className={label}>OneDrive folder</p>
-                <p className="text-xs truncate">{active.oneDriveLink}</p>
-              </div>
-              <a href={active.oneDriveLink} target="_blank" rel="noopener noreferrer" className="text-sm font-medium underline">Open OneDrive</a>
-            </div>
-            {renderActions(active)}
-          </article>
+          {!isMobile && active && (
+            <article className={`${card} lg:col-span-7 p-5 space-y-5`}>
+              <header className="flex flex-wrap justify-between gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                <div>
+                  <h2 className="text-lg font-semibold">{active.title}</h2>
+                  <p className={label}>{active.submissionType === 'group' ? 'Group' : 'Individual'} submission</p>
+                </div>
+                <div className="text-right">
+                  <p className={label}>Deadline</p>
+                  <p className={`text-sm font-medium ${active.isOverdue ? 'text-red-600' : ''}`}>{formatDateTime(active.deadline)}</p>
+                </div>
+              </header>
+              {details(active)}
+            </article>
+          )}
         </div>
       )}
     </div>

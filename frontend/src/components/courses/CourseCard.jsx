@@ -12,10 +12,10 @@ export function CourseCard({ course, role, to }) {
     <Link
       to={to}
       aria-label={`${course.code} ${course.name}`}
-      className="group relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:focus-visible:ring-zinc-100/50"
+      className="group relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] transition-all duration-200 hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:focus-visible:ring-zinc-100/50"
     >
       <div className={`h-1.5 ${accent.bar}`} />
-      <div className="flex flex-col flex-1 p-5">
+      <div className="flex flex-col flex-1 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <span className={`px-2 py-0.5 rounded-md text-xs font-mono font-semibold ${accent.chip}`}>{course.code}</span>
           {isStudent && course.overdueCount > 0 && (
@@ -28,7 +28,7 @@ export function CourseCard({ course, role, to }) {
           <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{course.professor.name}</p>
         )}
 
-        <div className="mt-auto pt-5">
+        <div className="mt-auto pt-4 sm:pt-5">
           {isStudent ? (
             course.assignmentCount > 0 ? (
               <>

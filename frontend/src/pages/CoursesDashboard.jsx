@@ -8,8 +8,10 @@ import { CourseCard, CourseCardSkeleton } from '../components/courses/CourseCard
 import { JoinCourse } from '../components/courses/JoinCourse.jsx';
 import { CourseFormDialog } from '../components/courses/CourseFormDialog.jsx';
 import { Button } from '../components/common/Button.jsx';
+import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { EmptyState, InlineError } from '../components/common/EmptyState.jsx';
-import { IconBook, IconPlus } from '../components/common/Icons.jsx';
+import { IconBook, IconPlus, IconTrash } from '../components/common/Icons.jsx';
 
 function greeting() {
   const h = new Date().getHours();
@@ -18,9 +20,9 @@ function greeting() {
 
 function Stat({ label, value, tone = '' }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] px-4 py-5 sm:px-6 sm:py-7">
-      <p className="text-sm sm:text-base font-medium text-zinc-500 dark:text-zinc-400">{label}</p>
-      <p className={`mt-2 text-4xl sm:text-5xl font-semibold tabular-nums ${tone}`}>{value}</p>
+    <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] px-3 py-3 sm:px-6 sm:py-7">
+      <p className="text-xs sm:text-base font-medium text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className={`mt-1 sm:mt-2 text-2xl sm:text-5xl font-semibold tabular-nums ${tone}`}>{value}</p>
     </div>
   );
 }
@@ -30,6 +32,23 @@ export function CoursesDashboard() {
   const isProfessor = user.role === 'professor';
   const { data: courses, error, reload } = useAsync(() => api.courses.listMyCourses(), []);
   const [creating, setCreating] = useState(false);
+
+  const toast = useToast();
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await api.courses.deleteCourse(deleteTarget.id);
+      toast.success(`Deleted ${deleteTarget.code}.`);
+      setDeleteTarget(null);
+      await reload();
+    } catch (err) {
+      toast.error(err.message || 'Could not delete the course.');
+    }
+    setDeleting(false);
+  };
 
   const stats = useMemo(() => {
     if (!courses) return [];
@@ -59,7 +78,7 @@ export function CoursesDashboard() {
           </h1>
         </div>
         {isProfessor && (
-          <Button onClick={() => setCreating(true)} className="self-start sm:self-auto">
+          <Button onClick={() => setCreating(true)} className="w-full justify-center sm:w-auto">
             <IconPlus className="w-4 h-4" />
             New course
           </Button>
@@ -93,14 +112,33 @@ export function CoursesDashboard() {
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => (
-              <li key={c.id} className="flex flex-col">
+              <li key={c.id} className="group/course relative flex flex-col transition-transform duration-200 hover:-translate-y-0.5">
                 <CourseCard course={c} role={user.role} to={`${homePathFor(user.role)}/courses/${c.id}`} />
+                {isProfessor && (
+                  <button
+                    type="button"
+                    aria-label={`Delete course ${c.code}`}
+                    title="Delete course"
+                    onClick={() => setDeleteTarget(c)}
+                    className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:opacity-100 sm:[@media(hover:hover)]:opacity-0 sm:group-hover/course:!opacity-100"
+                  >
+                    <IconTrash className="w-4 h-4" />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
 
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete course?"
+        message={deleteTarget ? `${deleteTarget.code} ${deleteTarget.name} will be removed with its assignments, groups and submissions. This cannot be undone.` : ''}
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
       <CourseFormDialog
         open={creating}
         onClose={() => setCreating(false)}

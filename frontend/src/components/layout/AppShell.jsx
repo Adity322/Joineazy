@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { Logo } from '../common/Logo.jsx';
 import { ThemeToggle } from '../common/ThemeToggle.jsx';
 import { Button } from '../common/Button.jsx';
-import { IconLogOut } from '../common/Icons.jsx';
+import { IconLogOut, IconMenu } from '../common/Icons.jsx';
 import { ProfileMenu } from './ProfileMenu.jsx';
 import { SidebarNav } from './CourseSidebar.jsx';
 import { homePathFor } from '../../utils/routes.js';
@@ -55,7 +55,9 @@ export function AppShell({ children }) {
       )}
       <div className="flex-1 min-w-0">
         <header className="lg:hidden sticky top-0 z-30 h-14 px-4 flex items-center gap-3 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0C]">
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="text-sm font-medium">☰ Menu</button>
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-label="Open menu" className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 dark:focus-visible:ring-zinc-100/50">
+            <IconMenu className="w-5 h-5" />
+          </button>
           <Logo />
         </header>
         <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>

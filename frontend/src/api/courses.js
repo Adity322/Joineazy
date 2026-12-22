@@ -98,3 +98,20 @@ export function joinCourse(code) {
     { role: 'student' }
   );
 }
+
+export function deleteCourse(courseId) {
+  return request(
+    ({ db, user, save }) => {
+      assertCourseAccess(db, user, courseId);
+      const ids = new Set(db.assignments.filter((a) => a.courseId === courseId).map((a) => a.id));
+      db.courses = db.courses.filter((c) => c.id !== courseId);
+      db.enrollments = db.enrollments.filter((e) => e.courseId !== courseId);
+      db.groups = db.groups.filter((g) => g.courseId !== courseId);
+      db.assignments = db.assignments.filter((a) => !ids.has(a.id));
+      db.acknowledgements = db.acknowledgements.filter((a) => !ids.has(a.assignmentId));
+      save();
+      return { deleted: true };
+    },
+    { role: 'professor' }
+  );
+}
