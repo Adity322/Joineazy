@@ -1,9 +1,6 @@
 import { hashPassword } from './crypto.js';
 
 export const DEMO_PASSWORD = 'Demo@2026';
-
-// Deadlines are relative to first load, so the demo always shows a healthy mix
-// of overdue, due-soon and upcoming work no matter when it is opened.
 const DAY = 24 * 60 * 60 * 1000;
 const at = (days, hour = 17, minute = 30) => {
   const d = new Date(Date.now() + days * DAY);
@@ -38,9 +35,6 @@ export function buildSeed() {
     ...['stu-1', 'stu-2', 'stu-3', 'stu-4', 'stu-5'].map((studentId) => ({ courseId: 'crs-cs320', studentId })),
     ...['stu-1', 'stu-3', 'stu-5'].map((studentId) => ({ courseId: 'crs-cs330', studentId })),
   ];
-
-  // CS312 has two groups and Kabir (stu-5) is in none, so the "no group"
-  // state is visible. CS320/CS330 have no groups yet: create/join from scratch.
   const groups = [
     { id: 'grp-orbit', courseId: 'crs-cs312', name: 'Team Orbit', leaderId: 'stu-1', memberIds: ['stu-1', 'stu-2'], createdAt: at(-20) },
     { id: 'grp-byte', courseId: 'crs-cs312', name: 'Byte Brigade', leaderId: 'stu-3', memberIds: ['stu-3', 'stu-4'], createdAt: at(-19) },

@@ -27,8 +27,6 @@ function courseView(db, course, user) {
   }
   return view;
 }
-
-// Professors get the courses they teach, students the ones they are enrolled in.
 export function listMyCourses() {
   return request(({ db, user }) => {
     const mine = db.courses.filter((c) =>
@@ -46,8 +44,6 @@ export function getCourse(courseId) {
     return courseView(db, course, user);
   });
 }
-
-// Lets a newly registered professor start teaching something.
 export function createCourse(input) {
   return request(
     ({ db, user, save }) => {
@@ -71,7 +67,6 @@ export function createCourse(input) {
         accent: ACCENTS[db.courses.length % ACCENTS.length],
       };
       db.courses.push(course);
-      // Enrol every existing student so the new course has someone in it.
       db.users
         .filter((u) => u.role === 'student')
         .forEach((s) => db.enrollments.push({ courseId: course.id, studentId: s.id }));

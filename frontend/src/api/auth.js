@@ -29,8 +29,6 @@ export async function register(input) {
     createdAt: new Date().toISOString(),
   };
   db.users.push(user);
-  // Demo semester setup: new students are enrolled in every course so their
-  // dashboard is populated straight away.
   if (user.role === 'student') {
     db.courses.forEach((c) => db.enrollments.push({ courseId: c.id, studentId: user.id }));
   }

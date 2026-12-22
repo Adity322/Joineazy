@@ -78,9 +78,6 @@ export function joinGroup(groupId) {
     { role: 'student' }
   );
 }
-
-// Members can leave. A leader can only leave an otherwise empty group, which
-// then disappears (a group with acknowledged work keeps its leader).
 export function leaveGroup(groupId) {
   return request(
     ({ db, user, save }) => {

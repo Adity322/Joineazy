@@ -20,8 +20,6 @@ export function findCourse(db, courseId) {
   if (!course) throw new ApiError(404, 'Course not found.', { code: 'NOT_FOUND' });
   return course;
 }
-
-// Professors may only touch their own courses; students only ones they are in.
 export function assertCourseAccess(db, user, courseId) {
   const course = findCourse(db, courseId);
   const allowed =

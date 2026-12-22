@@ -1,6 +1,3 @@
-// Mock-only hashing (cyrb53). NOT secure: it just keeps plain-text passwords
-// out of localStorage and lets us sign the simulated JWT. A real backend would
-// use bcrypt/argon2 and a proper HMAC secret.
 export function hashString(str, seed = 0) {
   let h1 = 0xdeadbeef ^ seed;
   let h2 = 0x41c6ce57 ^ seed;

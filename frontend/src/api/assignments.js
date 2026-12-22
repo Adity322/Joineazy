@@ -10,7 +10,7 @@ const fail422 = (errors) =>
 const clean = (data) => ({
   title: data.title.trim(),
   description: data.description.trim(),
-  deadline: new Date(data.deadline).toISOString(), // accepts <input type="datetime-local"> values
+  deadline: new Date(data.deadline).toISOString(), 
   oneDriveLink: data.oneDriveLink.trim(),
   submissionType: data.submissionType,
 });
@@ -100,8 +100,6 @@ export function deleteAssignment(assignmentId) {
     { role: 'professor' }
   );
 }
-
-// Drill-down: who has submitted and who has not.
 export function getTracking(assignmentId) {
   return request(
     ({ db, user }) => {
@@ -112,9 +110,6 @@ export function getTracking(assignmentId) {
     { role: 'professor' }
   );
 }
-
-// "Yes, I have submitted". Individual: the student acknowledges for themselves.
-// Group: only the leader can, and it counts for every member.
 export function acknowledgeAssignment(assignmentId) {
   return request(
     ({ db, user, save }) => {

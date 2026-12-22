@@ -3,14 +3,12 @@ import { buildSeed } from './seed.js';
 export const DB_KEY = 'joineazy_r2_db_v1';
 export const SESSION_KEY = 'joineazy_r2_session_v1';
 const DB_VERSION = 1;
-
-// localStorage in the browser, an in-memory Map anywhere else (tests, SSR).
 const memory = new Map();
 export const storage = {
   get(key) {
     try {
       if (typeof localStorage !== 'undefined') return localStorage.getItem(key);
-    } catch { /* fall through to memory */ }
+    } catch {}
     return memory.has(key) ? memory.get(key) : null;
   },
   set(key, value) {

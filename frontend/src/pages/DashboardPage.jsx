@@ -3,9 +3,6 @@ import { ApiError, api } from '../api/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AppShell } from '../components/layout/AppShell.jsx';
 import { Button } from '../components/common/Button.jsx';
-
-// Temporary landing for both roles. Step 4 replaces the plain list below with
-// the full course-card dashboard and per-course assignment pages.
 export function DashboardPage() {
   const { user, expireSession } = useAuth();
   const [courses, setCourses] = useState(null);

@@ -1,9 +1,6 @@
 import { hashString } from './crypto.js';
-
-// Simulated JWT: header.payload.signature (base64url). Same shape as a real
-// token, so swapping in a backend later only changes where it comes from.
 const SECRET = 'joineazy-mock-signing-secret';
-export const TOKEN_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+export const TOKEN_TTL_MS = 2 * 60 * 60 * 1000; 
 
 const toB64Url = (obj) =>
   btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -23,8 +20,6 @@ export function signToken(user, ttlMs = TOKEN_TTL_MS, now = Date.now()) {
   });
   return `${head}.${body}.${sign(head, body)}`;
 }
-
-// Returns the payload, or null if the token is malformed, tampered or expired.
 export function verifyToken(token, now = Date.now()) {
   try {
     const [head, body, sig] = String(token).split('.');

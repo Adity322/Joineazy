@@ -1,5 +1,3 @@
-// Pure validators shared by the API (authoritative) and the forms (instant
-// feedback). Each returns { field: message }; an empty object means valid.
 export const ROLES = ['student', 'professor'];
 export const SUBMISSION_TYPES = ['individual', 'group'];
 export const MAX_GROUP_SIZE = 5;

@@ -2,8 +2,6 @@ import { brief, groupOf, studentsOfCourse, userById } from './selectors.js';
 
 const isPastDeadline = (assignment, now) => new Date(assignment.deadline).getTime() < now;
 
-// What one student sees for one assignment.
-// state: 'acknowledged' | 'pending' | 'overdue' | 'no-group'
 export function studentStatus(db, assignment, student, now = Date.now()) {
   const overdue = isPastDeadline(assignment, now);
 
@@ -36,8 +34,6 @@ export function studentStatus(db, assignment, student, now = Date.now()) {
   }
   return { state: overdue ? 'overdue' : 'pending', ackedAt: null, ackedBy: null, late: false, group: groupInfo, isLeader, canAcknowledge: isLeader };
 }
-
-// Professor-side progress: students (individual) or groups (group).
 export function trackingFor(db, assignment) {
   const submitted = [];
   const pending = [];
@@ -74,7 +70,6 @@ export function trackingFor(db, assignment) {
           pending.push(item);
         }
       });
-    // Enrolled students who are not in any group cannot submit yet.
     noGroupStudents = studentsOfCourse(db, assignment.courseId)
       .filter((s) => !groupOf(db, assignment.courseId, s.id))
       .map(brief);

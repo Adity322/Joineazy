@@ -1,6 +1,3 @@
-// Single entry point for the UI: import { api } from '../api'.
-// Everything here is async and throws ApiError, like a real HTTP client would,
-// so replacing this folder with fetch() calls later will not touch components.
 import * as auth from './auth.js';
 import * as courses from './courses.js';
 import * as groups from './groups.js';

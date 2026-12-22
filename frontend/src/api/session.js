@@ -3,7 +3,7 @@ import { verifyToken } from './token.js';
 
 export const publicUser = (user) => {
   if (!user) return null;
-  const { passwordHash, ...rest } = user; // eslint-disable-line no-unused-vars
+  const { passwordHash, ...rest } = user;
   return rest;
 };
 
@@ -23,8 +23,6 @@ function readToken() {
     return null;
   }
 }
-
-// Synchronous, so route guards can decide before the first render.
 export function getCurrentSession() {
   const token = readToken();
   if (!token) return null;
@@ -57,9 +55,6 @@ function requireUser(db, role) {
   }
   return user;
 }
-
-// Every endpoint goes through here: simulated latency, auth check, then the
-// handler runs against a fresh copy of the DB and persists via ctx.save().
 export async function request(handler, { auth = true, role = null } = {}) {
   await delay();
   const db = readDb();
