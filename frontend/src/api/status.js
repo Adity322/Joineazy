@@ -49,7 +49,7 @@ export function trackingFor(db, assignment) {
         (a) => a.assignmentId === assignment.id && a.studentId === student.id
       );
       const item = { id: student.id, name: student.name, rollNo: student.rollNo || null };
-      if (ack) submitted.push({ ...item, ackedAt: ack.at, late: ack.late });
+      if (ack) submitted.push({ ...item, note: ack.note, ackedAt: ack.at, late: ack.late });
       else pending.push(item);
     });
   } else {
@@ -67,7 +67,7 @@ export function trackingFor(db, assignment) {
           members: group.memberIds.map((id) => brief(userById(db, id))),
         };
         if (ack) {
-          submitted.push({ ...item, ackedAt: ack.at, late: ack.late, ackedBy: brief(userById(db, ack.byUserId)) });
+          submitted.push({ ...item, note: ack.note, ackedAt: ack.at, late: ack.late, ackedBy: brief(userById(db, ack.byUserId)) });
         } else {
           pending.push(item);
         }

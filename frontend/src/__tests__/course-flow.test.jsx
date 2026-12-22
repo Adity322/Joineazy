@@ -223,7 +223,11 @@ describe('student assignments', () => {
     await user.type(screen.getByLabelText('New group name'), 'Night Owls');
     await user.click(screen.getByRole('button', { name: 'Create group' }));
     await user.click(await screen.findByRole('button', { name: 'Yes, I have submitted' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirm' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Continue' }).disabled).toBe(true);
+    await user.click(within(dialog).getByRole('checkbox'));
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm submission' }));
     expect(await screen.findByText(/Acknowledged by Kabir Malhotra on/)).toBeTruthy();
   });
 });

@@ -47,6 +47,7 @@ export function Roster({ assignment }) {
               <p className="text-[11px] text-zinc-500">
                 {data.unit === 'group' ? `${r.done ? `Acknowledged by ${r.ackedBy.name}. ` : `Leader: ${r.leader.name}. `}Members: ${r.members.map((m) => m.name).join(', ')}` : r.rollNo}
               </p>
+              {r.note && <p className="text-[11px] italic text-zinc-500 break-words">“{r.note}”</p>}
             </div>
             <div className="shrink-0 text-right text-[11px]">
               <p className={r.done ? 'text-emerald-600 font-medium' : assignment.isOverdue ? 'text-red-600' : 'text-zinc-500'}>{r.done ? (r.late ? 'Submitted late' : 'Submitted') : 'Not submitted'}</p>

@@ -17,9 +17,9 @@ function greeting() {
 
 function Stat({ label, value, tone = '' }) {
   return (
-    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] px-4 py-3">
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
-      <p className={`mt-0.5 text-2xl font-semibold tabular-nums ${tone}`}>{value}</p>
+    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214] px-4 py-5 sm:px-6 sm:py-7">
+      <p className="text-sm sm:text-base font-medium text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className={`mt-2 text-4xl sm:text-5xl font-semibold tabular-nums ${tone}`}>{value}</p>
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function CoursesDashboard() {
       </div>
 
       {courses && courses.length > 0 && (
-        <div className="mt-6 grid grid-cols-3 gap-3 max-w-xl">
+        <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-5">
           {stats.map((s) => (
             <Stat key={s.label} {...s} />
           ))}

@@ -4,7 +4,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatDateTime } from '../../utils/dates.js';
 import { Button } from '../common/Button.jsx';
-import { ConfirmDialog } from '../common/ConfirmDialog.jsx';
+import { SubmitDialog } from '../student/SubmitDialog.jsx';
 
 const card = 'rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121214]';
 const label = 'text-xs font-medium text-zinc-500 dark:text-zinc-400';
@@ -99,10 +99,10 @@ export function StudentActions({ assignment, onChange }) {
   const [busy, setBusy] = useState(false);
   const s = assignment.myStatus;
 
-  const confirm = async () => {
+  const confirm = async (note) => {
     setBusy(true);
     try {
-      await api.assignments.acknowledgeAssignment(assignment.id);
+      await api.assignments.acknowledgeAssignment(assignment.id, note);
       toast.success('Submission acknowledged.');
       await onChange();
     } catch (err) {
@@ -131,7 +131,7 @@ export function StudentActions({ assignment, onChange }) {
   return (
     <>
       <Button onClick={() => setConfirming(true)}>Yes, I have submitted</Button>
-      <ConfirmDialog open={confirming} title="Confirm submission" message={`Confirm that you uploaded your work for “${assignment.title}” to OneDrive.`} confirmLabel="Confirm" loading={busy} onConfirm={confirm} onCancel={() => setConfirming(false)} />
+      {confirming && <SubmitDialog assignment={assignment} loading={busy} onClose={() => setConfirming(false)} onConfirm={confirm} />}
     </>
   );
 }

@@ -131,7 +131,7 @@ export function getTracking(assignmentId) {
     { role: 'professor' }
   );
 }
-export function acknowledgeAssignment(assignmentId) {
+export function acknowledgeAssignment(assignmentId, note = '') {
   return request(
     ({ db, user, save }) => {
       const assignment = findAssignment(db, assignmentId);
@@ -148,6 +148,7 @@ export function acknowledgeAssignment(assignmentId) {
         studentId: null,
         groupId: null,
         byUserId: user.id,
+        note: String(note).trim().slice(0, 300),
         at: now.toISOString(),
         late: now.getTime() > new Date(assignment.deadline).getTime(),
       };
