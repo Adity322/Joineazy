@@ -1,8 +1,7 @@
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { useAuth } from './context/AuthContext.jsx';
-import { homePathFor } from './utils/routes.js';
 import { ProtectedRoute, PublicOnlyRoute } from './components/auth/ProtectedRoute.jsx';
+import { LandingPage } from './pages/LandingPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { CoursesDashboard } from './pages/CoursesDashboard.jsx';
@@ -11,15 +10,10 @@ import { StudentCoursePage } from './pages/StudentCoursePage.jsx';
 import { OverviewPage } from './pages/OverviewPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 
-function RootRedirect() {
-  const { user } = useAuth();
-  return <Navigate to={user ? homePathFor(user.role) : '/login'} replace />;
-}
-
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<RootRedirect />} />
+      <Route path="/" element={<LandingPage />} />
 
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />

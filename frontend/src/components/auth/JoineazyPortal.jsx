@@ -182,7 +182,7 @@ const LIFECYCLE_LEDGER = [
   {
     step: '02',
     title: 'External Turn-In',
-    detail: 'Students upload deliverables directly to the designated Drive folder.',
+    detail: 'Students upload deliverables directly to the designated OneDrive folder.',
   },
   {
     step: '03',
@@ -208,9 +208,9 @@ const SPEC_STRIP = [
     detail: 'Eliminates accidental turn-ins',
   },
   {
-    metric: '⌘K',
-    title: 'Keyboard First',
-    detail: 'Instant navigation and account switching',
+    metric: 'Teams',
+    title: 'Group Submissions',
+    detail: 'The leader confirms once for the whole group',
   },
   {
     metric: '100%',
@@ -220,29 +220,29 @@ const SPEC_STRIP = [
 ];
 
 const PROFESSOR_CAPABILITIES = [
-  'Create, edit, duplicate, and archive assignments with validated Drive submission links.',
-  'Target an entire semester cohort or hand-pick individual students per deliverable.',
+  'Create, edit, and delete assignments with validated OneDrive submission links.',
+  'Assign individual work to everyone or hand-pick students, or set it as group work.',
   'Inspect per-student submission status, timestamps, and attached notes in real time.',
-  'Export RFC-4180 CSV completion matrices and copy pending-student emails in one click.',
+  'Export each submission list to CSV in one click.',
 ];
 
 const STUDENT_CAPABILITIES = [
   'View only coursework assigned to your roll number with clear overdue and due-soon states.',
-  'Launch external Google Drive submission folders directly from each assignment brief.',
+  'Launch external OneDrive submission folders directly from each assignment brief.',
   'Complete two-step submission verification with an immutable timestamped receipt.',
-  'Track overall semester progress and browse upcoming deadlines on a structured calendar.',
+  'Track overall semester progress and browse upcoming deadlines in one list.',
 ];
 
 const WORKFLOW_STEPS = [
   {
     num: '01',
     label: 'Publish',
-    body: 'Faculty author a structured brief, attach the destination Google Drive folder, set a deadline, and define exact student recipients.',
+    body: 'Faculty author a structured brief, attach the destination OneDrive folder, set a deadline, and define exact student recipients.',
   },
   {
     num: '02',
     label: 'Confirm',
-    body: 'Students upload their files to Drive, then complete a two-step verification dialog that prevents accidental status toggles.',
+    body: 'Students upload their files to OneDrive, then complete a two-step verification dialog that prevents accidental status toggles.',
   },
   {
     num: '03',
@@ -292,6 +292,7 @@ function UserAvatar({ user, avatars = {}, className = 'w-8 h-8 rounded-md', text
 }
 export function JoineazyPortal({
   onLogin,
+  onSignIn,
   initialView = 'home',
   theme: controlledTheme,
   onToggleTheme,
@@ -335,6 +336,7 @@ export function JoineazyPortal({
   const activeDirectory = loginRole === 'admin' ? professors : students;
 
   const navigateToLogin = (role = 'student') => {
+    if (onSignIn) return onSignIn(role);
     setLoginRole(role);
     const defaultUser = role === 'admin' ? professors[0] : students[0];
     setEmail(defaultUser.email);
@@ -833,7 +835,7 @@ export function JoineazyPortal({
                 </h1>
 
                 <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-2xl">
-                  Joineazy connects faculty assignment briefs, external Google Drive turn-ins, and
+                  Joineazy connects faculty assignment briefs, external OneDrive turn-ins, and
                   two-step verified student submissions inside one structured workspace. Every
                   deadline, receipt, and class completion rate stays strictly scoped to your role.
                 </p>
